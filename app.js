@@ -27,8 +27,13 @@ const CONFIG = {
         { id: 'Altres', nom: 'Altres',             color: '#9AA0A6' },
       ] },
   ],
-  desempat: { id: 'participacio', text: 'Participació a Catalunya (%)', min: 0, max: 100, pas: 0.1, inicial: 62,
-    ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
+  // Participacions: només serveixen per desfer empats (suma de les dues diferències).
+  desempats: [
+    { id: 'participacio_es', text: 'Participació a Espanya (%)', min: 0, max: 100, pas: 0.1, inicial: 66,
+      ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
+    { id: 'participacio', text: 'Participació a Catalunya (%)', min: 0, max: 100, pas: 0.1, inicial: 62,
+      ajuda: 'També serveix per desfer empats.' },
+  ],
   colors: {
     PP: '#1D84CE', PSOE: '#E30613', PSC: '#E73B39', ERC: '#FFB232', Junts: '#00C3B2',
     Dretes: '#1D84CE', Esquerres: '#E30613',
@@ -46,7 +51,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const totesPreguntes = [...CONFIG.preguntes, { ...CONFIG.desempat, tipus: 'numero', esDesempat: true }];
+const totesPreguntes = [...CONFIG.preguntes, ...CONFIG.desempats.map(d => ({ ...d, tipus: 'numero', esDesempat: true }))];
 
 let estat = null;
 let timer = null;
@@ -94,10 +99,31 @@ async function completaDesDelFull(d) {
   return d;
 }
 
+// Afegeix resultats que l'Apps Script desplegat no coneix (p. ex. participacio_es), llegint la pestanya Config.
+async function completaResultats(d) {
+  if (!d.tancat) return d;
+  const ids = CONFIG.desempats.map(x => x.id).filter(id => d.resultats?.[id] == null);
+  if (!ids.length) return d;
+  for (const id of SHEET_IDS) {
+    try {
+      const r = await fetch(sheetCSV(id).replace('sheet=Pronostics', 'sheet=Config'), { cache: 'no-store' });
+      if (!r.ok) continue;
+      const cfg = new Map(parseCSV(await r.text()).map(f => [String(f[0]).trim(), String(f[1] ?? '').trim()]));
+      if (!cfg.has('tancament')) continue;
+      ids.forEach(k => {
+        const v = cfg.get(k);
+        if (v) { d.resultats = d.resultats || {}; d.resultats[k] = Number(v.replace(',', '.')); }
+      });
+      break;
+    } catch (err) { console.warn('No es pot llegir Config', id, err); }
+  }
+  return d;
+}
+
 async function apiGet() {
   if (!API_URL) return demo.get();
   const r = await fetch(API_URL, { cache: 'no-store' });
-  return completaDesDelFull(await r.json());
+  return completaResultats(await completaDesDelFull(await r.json()));
 }
 
 async function apiPost(payload) {
@@ -125,7 +151,7 @@ const demo = (() => {
         o[q.id] = e;
       } else o[q.id] = q.tipus === 'opcio' ? q.opcions[Math.floor(r * q.opcions.length)] : Math.round(q.min + r * 10);
     });
-    o[CONFIG.desempat.id] = Math.round((62 + 6 * Math.sin(seed)) * 10) / 10;
+    CONFIG.desempats.forEach((d, k) => { o[d.id] = Math.round(((k ? 62 : 66) + 6 * Math.sin(seed + k)) * 10) / 10; });
     return o;
   };
   const base = ['Marta', 'Pau', 'Laia', 'Jordi', 'Núria'].map((nom, i) => ({ nom, pronostic: inventa(i + 1) }));
@@ -170,9 +196,13 @@ function puntua(pron, res) {
     detall[q.id] = p;
     punts += p || 0;
   });
-  const dId = CONFIG.desempat.id;
-  const desempat = res[dId] != null && res[dId] !== '' && pron?.[dId] != null
-    ? Math.abs(Number(pron[dId]) - Number(res[dId])) : Infinity;
+  let desempat = 0, algun = false;
+  CONFIG.desempats.forEach(d => {
+    if (res[d.id] == null || res[d.id] === '') return;
+    algun = true;
+    desempat += pron?.[d.id] != null ? Math.abs(Number(pron[d.id]) - Number(res[d.id])) : 100;
+  });
+  if (!algun) desempat = Infinity;
   return { punts, detall, desempat };
 }
 
@@ -256,7 +286,7 @@ function renderFormulari() {
     if (q.esDesempat) return `
       <fieldset class="pregunta">${cap}
         <div class="slider">
-          <output id="o-${q.id}" class="slider-val">${num(q.inicial ?? 50)}%</output>
+          <output id="o-${q.id}" class="slider-val">${num((q.inicial ?? 50).toFixed(1))}%</output>
           <input id="q-${q.id}" type="range" min="${q.min}" max="${q.max}" step="${q.pas}" value="${q.inicial ?? 50}" aria-label="${esc(q.text)}">
           <div class="slider-escala"><span>0%</span><span>50%</span><span>100%</span></div>
         </div>
@@ -448,15 +478,15 @@ function renderFormatgets() {
         <ul class="fg-llegenda">${trossos.map(t => `<li class="${real === t.label ? 'real' : ''}"><i style="background:${t.color}"></i><span>${esc(t.label)}${real === t.label ? ' ✓' : ''}</span><b>${t.n}</b></li>`).join('')}</ul>
       </div>
     </article>`;
-  }).join('') + (() => {
-    const pcs = l.map(p => Number(p.pronostic[CONFIG.desempat.id])).filter(n => !Number.isNaN(n));
+  }).join('') + CONFIG.desempats.map(d => {
+    const pcs = l.map(p => p.pronostic[d.id]).filter(v => v != null && v !== '').map(Number).filter(n => !Number.isNaN(n));
     if (!pcs.length) return '';
     const mitjana = pcs.reduce((a, b) => a + b, 0) / pcs.length;
-    const real = res[CONFIG.desempat.id];
-    return `<article class="fg fg-pct"><h3>${esc(CONFIG.desempat.text)}</h3>
+    const real = res[d.id];
+    return `<article class="fg fg-pct"><h3>${esc(d.text)}</h3>
       <p><b>${num(mitjana.toFixed(1))}%</b> de mitjana${real != null && real !== '' ? ` · real <b>${num(real)}%</b>` : ''}</p>
       <p class="nota">Entre ${num(Math.min(...pcs))}% i ${num(Math.max(...pcs))}%</p></article>`;
-  })();
+  }).join('');
 }
 
 /* ---------- Participants i classificació ---------- */
@@ -489,7 +519,7 @@ function renderClassificacio() {
   $('#classificacio').hidden = !estat.resultats;
   if (!estat.resultats) return;
   const max = CONFIG.preguntes.reduce((a, q) => a + (q.tipus === 'escons' ? q.partits.length * q.punts : (q.punts || q.exacte || 0)), 0);
-  $('#regles').textContent = `Guanya qui suma més punts (màxim ${max}). Si hi ha empat, qui s'acosta més a la participació.`;
+  $('#regles').textContent = `Guanya qui suma més punts (màxim ${max}). Si hi ha empat, qui s'acosta més a les participacions.`;
   $('#resultat-real').innerHTML = respostes(estat.resultats);
   $('#ranquing').innerHTML = classificacio().map(p => `
     <li class="fila${p.pos === 1 ? ' guanya' : ''}">

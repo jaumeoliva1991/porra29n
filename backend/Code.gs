@@ -10,7 +10,8 @@
  *       bloc          (Dretes / Esquerres / Cap)
  *       catalunya     (PSC / ERC / Junts / PP / Un altre)
  *       escons PSC, escons ERC, ... (escons de cada candidatura a Catalunya)
- *       participacio  (% a Catalunya, p. ex. 66.5)
+ *       participacio_es (% a Espanya)
+ *       participacio  (% a Catalunya, p. ex. 62.5)
  *
  * La nit electoral només cal omplir la columna "valor" d'aquestes files.
  * Un cop enviat, un pronòstic no es pot modificar (només esborrant la fila del full).
@@ -19,7 +20,7 @@
 
 const SS = SpreadsheetApp.getActiveSpreadsheet();
 const TANCAMENT = '2026-11-29T09:00:00+01:00';
-const RESULTATS = ['guanya', 'absoluta', 'bloc', 'catalunya', 'participacio'];
+const RESULTATS = ['guanya', 'absoluta', 'bloc', 'catalunya', 'participacio_es', 'participacio'];
 // Escons a Catalunya: una fila per candidatura a Config, amb la clau "escons PSC", "escons ERC"...
 const PARTITS = ['PSC', 'ERC', 'Junts', 'Comuns', 'PP', 'Vox', 'Alhora', 'Altres'];
 

@@ -12,7 +12,8 @@ Web estàtica a GitHub Pages + Google Sheet com a base de dades. Sense servidor 
 | 3 | Quin bloc suma majoria absoluta? (Dretes / Esquerres / Cap) | 1 |
 | 4 | Qui guanya a Catalunya? (PSC / ERC / Junts / PP / Un altre) | 1 |
 | 5 | Escons a Catalunya (repartir els 48 entre les 8 candidatures) | 1 per candidatura exacta |
-| ★ | Participació a Catalunya (%) | Només desempat |
+| ★ | Participació a Espanya (%) | Desempat |
+| ★ | Participació a Catalunya (%) | Desempat |
 
 - Les respostes de tothom es veuen des del primer moment a gent.html.
 - Un pronòstic enviat no es pot modificar. Per deixar que algú el torni a fer, esborra la seva fila a la pestanya `Pronostics`.
@@ -43,7 +44,8 @@ A la pestanya **Config** omple la columna `valor` d'aquestes files (escrit exact
 | bloc | Cap |
 | catalunya | PSC |
 | escons PSC, escons ERC, escons Junts, escons Comuns, escons PP, escons Vox, escons Alhora, escons Altres | 19, 7, 7… |
-| participacio | 66,5 |
+| participacio_es | 66,5 (Espanya; si la fila no hi és, afegeix-la) |
+| participacio | 62,1 (Catalunya) |
 
 La classificació es calcula sola. Es poden anar omplint a mesura que se saben.
 
