@@ -277,7 +277,7 @@ function renderFormulari() {
             <label for="q-${q.id}-${p.id}"><i></i>${esc(p.nom)}</label>
             <div class="stepper">
               <button type="button" data-pas="-1" aria-label="Treu un escó a ${esc(p.nom)}">−</button>
-              <input id="q-${q.id}-${p.id}" data-escons="${q.id}" type="number" inputmode="numeric" min="0" max="${q.total}" value="0">
+              <input id="q-${q.id}-${p.id}" data-escons="${q.id}" type="number" inputmode="numeric" min="0" max="${q.total}" value="" placeholder="0">
               <button type="button" data-pas="1" aria-label="Afegeix un escó a ${esc(p.nom)}">+</button>
             </div>
           </div>`).join('')}
@@ -322,6 +322,10 @@ function renderFormulari() {
   $$range();
   actualitzaEscons();
   $('#form').addEventListener('submit', envia);
+  // En tocar un camp d'escons, si val 0 es buida perquè no quedi "05"
+  $('#preguntes').addEventListener('focusin', e => {
+    if (e.target.matches('input[data-escons]')) { if (e.target.value === '0') e.target.value = ''; else e.target.select(); }
+  });
 }
 
 function actualitzaEscons() {
