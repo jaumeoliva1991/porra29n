@@ -332,6 +332,9 @@ async function envia(e) {
     if (q.tipus === 'numero' && (v < q.min || v > q.max)) return avisa(`${q.text} Ha d'estar entre ${q.min} i ${q.max}.`, $(`#q-${q.id}`));
   }
 
+  if (estat?.pronostics?.some(p => p.nom.trim().toLowerCase() === nom.toLowerCase()))
+    return avisa('Ja hi ha un pronòstic amb aquest nom i no es pot modificar. Si és un error, demana a l\'organitzador que l\'esborri.', $('#nom'));
+
   const btn = $('#enviar');
   btn.disabled = true; btn.textContent = 'Enviant…';
   try {
