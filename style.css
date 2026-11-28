@@ -396,3 +396,4 @@ body[data-fase="obert"] .nomes-tancat { display: none !important; }
 .portada-petita { padding: 36px 0 8px; }
 .portada-petita h1 { font-size: clamp(2.4rem, 11vw, 4rem); margin-bottom: 18px; }
 .fg .nota, .fila .nota { color: var(--ink-2); }
+.fila.guanya .semi-n { fill: #fff; } .fila.guanya .semi-s { fill: rgba(255,255,255,.7); } .fila.guanya .semi > path:first-of-type { stroke: rgba(255,255,255,.12); } .fila.guanya .fg-llegenda li.real { color: #8FD6A6; }
