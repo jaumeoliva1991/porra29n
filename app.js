@@ -22,6 +22,7 @@ const CONFIG = {
   colors: {
     PP: '#1D84CE', PSOE: '#E30613', PSC: '#E73B39', ERC: '#FFB232', Junts: '#00C3B2',
     Dretes: '#1D84CE', Esquerres: '#E30613',
+    'Sí': '#10B981', No: '#64748B', Cap: '#A78BFA', 'Un altre': '#94A3B8',
   },
 };
 
@@ -246,6 +247,60 @@ async function envia(e) {
   }
 }
 
+/* ---------- Formatgets: què ha votat la gent ---------- */
+
+const PALETA = ['#00C3B2', '#7C3AED', '#F59E0B', '#EC4899', '#3B82F6', '#10B981', '#EF4444', '#64748B'];
+
+function formatget(trossos, centre, sub) {
+  const total = trossos.reduce((a, t) => a + t.n, 0) || 1;
+  const C = 2 * Math.PI * 40;
+  let acum = 0;
+  const arcs = trossos.map(t => {
+    const llarg = t.n / total * C;
+    const el = `<circle r="40" cx="60" cy="60" fill="none" stroke="${t.color}" stroke-width="20"
+      stroke-dasharray="${llarg} ${C - llarg}" stroke-dashoffset="${-acum}" transform="rotate(-90 60 60)"><title>${esc(t.label)}: ${t.n}</title></circle>`;
+    acum += llarg;
+    return el;
+  }).join('');
+  return `<svg viewBox="0 0 120 120" class="donut" role="img">
+    <circle r="40" cx="60" cy="60" fill="none" stroke="#EEE9F7" stroke-width="20"/>${arcs}
+    <text x="60" y="60" text-anchor="middle" class="donut-n">${esc(centre)}</text>
+    <text x="60" y="76" text-anchor="middle" class="donut-s">${esc(sub)}</text></svg>`;
+}
+
+function renderFormatgets() {
+  const l = estat.pronostics.filter(p => p.pronostic);
+  $('#formatgets').hidden = !estat.tancat || !l.length;
+  if ($('#formatgets').hidden) return;
+  const res = estat.resultats || {};
+  $('#llista-formatgets').innerHTML = CONFIG.preguntes.map(q => {
+    const compte = new Map();
+    l.forEach(p => { const v = p.pronostic[q.id]; if (v != null) compte.set(String(v), (compte.get(String(v)) || 0) + 1); });
+    let claus = q.tipus === 'opcio' ? q.opcions.filter(o => compte.has(o)) : [...compte.keys()].sort((a, b) => a - b);
+    const trossos = claus.map((k, i) => ({ label: k, n: compte.get(k), color: CONFIG.colors[k] || PALETA[i % PALETA.length] }));
+    const top = [...trossos].sort((a, b) => b.n - a.n)[0];
+    const real = res[q.id] != null && res[q.id] !== '' ? String(res[q.id]) : null;
+    const encerts = real ? (compte.get(real) || 0) : null;
+    const centre = real ? `${Math.round(encerts / l.length * 100)}%` : `${Math.round(top.n / l.length * 100)}%`;
+    const sub = real ? (q.tipus === 'opcio' ? 'encerten' : 'exactes') : top.label;
+    return `<article class="fg">
+      <h3>${esc(q.text)}</h3>
+      <div class="fg-cos">
+        ${formatget(trossos, centre, sub)}
+        <ul class="fg-llegenda">${trossos.map(t => `<li class="${real === t.label ? 'real' : ''}"><i style="background:${t.color}"></i><span>${esc(t.label)}${real === t.label ? ' ✓' : ''}</span><b>${t.n}</b></li>`).join('')}</ul>
+      </div>
+    </article>`;
+  }).join('') + (() => {
+    const pcs = l.map(p => Number(p.pronostic[CONFIG.desempat.id])).filter(n => !Number.isNaN(n));
+    if (!pcs.length) return '';
+    const mitjana = pcs.reduce((a, b) => a + b, 0) / pcs.length;
+    const real = res[CONFIG.desempat.id];
+    return `<article class="fg fg-pct"><h3>${esc(CONFIG.desempat.text)}</h3>
+      <p><b>${num(mitjana.toFixed(1))}%</b> de mitjana${real != null && real !== '' ? ` · real <b>${num(real)}%</b>` : ''}</p>
+      <p class="nota">Entre ${num(Math.min(...pcs))}% i ${num(Math.max(...pcs))}%</p></article>`;
+  })();
+}
+
 /* ---------- Participants i classificació ---------- */
 
 function respostes(pron, detall) {
@@ -296,6 +351,7 @@ async function carrega() {
     renderPortada();
     renderParticipants();
     renderClassificacio();
+    renderFormatgets();
     $('#error-carrega').hidden = true;
   } catch (err) {
     console.error(err);

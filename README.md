@@ -1,6 +1,6 @@
 # La Porra del 29-N
 
-Porra de les eleccions generals per a la colla: cinc preguntes, guanya qui suma més punts.
+Porra de les eleccions generals: cinc preguntes, guanya qui suma més punts.
 Web estàtica a GitHub Pages + Google Sheet com a base de dades. Sense servidor i sense cost.
 
 ## Preguntes i punts

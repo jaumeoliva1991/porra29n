@@ -281,3 +281,95 @@ legend small { font: 500 .85rem var(--sans); color: var(--ink-2); margin-left: 4
 .respostes b { text-align: right; }
 .encert { color: var(--ok); font-weight: 700; min-width: 2em; text-align: right; }
 .fallada { color: var(--err); font-weight: 700; min-width: 2em; text-align: right; }
+
+/* ============================================================
+   TEMA "NIT ELECTORAL": degradat de fons + tipografia nova
+   ============================================================ */
+:root {
+  --serif: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ink: #17112E;
+  --ink-2: #5E5876;
+  --line: #E6E1F2;
+  --card: #FFFFFF;
+  --paper-2: #F1EDF9;
+  --accent: #7C3AED;
+  --on: #FFFFFF;
+  --on-2: rgba(255, 255, 255, .78);
+}
+body { background: #1B1446; color: var(--on); position: relative; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(60% 40% at 85% 8%, rgba(255, 184, 108, .55), transparent 70%),
+    radial-gradient(70% 50% at 0% 45%, rgba(0, 195, 178, .35), transparent 70%),
+    linear-gradient(165deg, #1B1446 0%, #3A1C7D 32%, #8B2C93 62%, #E2557A 84%, #F59E5B 100%);
+}
+h1, h2, h3 { font-family: var(--serif); font-variation-settings: normal; letter-spacing: -0.02em; }
+h2 { font-weight: 800; font-size: 2rem; color: var(--on); }
+
+.portada { background: none; border: 0; padding-top: 48px; }
+.kicker { color: #FFD08A; }
+.portada h1 { font-weight: 800; font-size: clamp(3.2rem, 15vw, 5.8rem); line-height: .9; letter-spacing: -0.045em;
+  background: linear-gradient(90deg, #fff 0%, #FFE3C2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lema { color: var(--on-2); }
+.tancament { color: var(--on-2); }
+.compte-xifres div {
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.compte-xifres b { font-family: var(--serif); font-weight: 800; color: #fff; }
+.compte-fi { font-family: var(--serif); font-style: normal; font-weight: 700; color: #fff; }
+
+.boto { border-color: rgba(255, 255, 255, .7); color: #fff; font-weight: 700; }
+.boto.primari { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 8px 24px rgba(20, 8, 50, .25); }
+.boto.primari:hover { background: #FFF4E6; }
+#enviar { background: linear-gradient(90deg, #FF8A5B, #E2557A 50%, #7C3AED); color: #fff; border: 0; min-height: 56px; font-size: 1.1rem; }
+
+.nota, .buit { color: var(--on-2); }
+.camp > span { color: #fff; }
+.camp small { color: var(--on-2); }
+input { border-color: transparent; background: #fff; }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 237, .25); }
+
+.pregunta, .targeta, .pron, .fila details, .fg {
+  background: var(--card); color: var(--ink); border: 0;
+  box-shadow: 0 10px 30px rgba(20, 8, 50, .18);
+  border-radius: 18px;
+}
+.pregunta .ajuda, .targeta .nota, .pron .nota { color: var(--ink-2); }
+.pregunta > legend { font-family: var(--serif); font-weight: 700; color: var(--ink); }
+.num { background: linear-gradient(135deg, #FF8A5B, #7C3AED); }
+.opcions span { background: var(--paper-2); border-color: transparent; color: var(--ink); }
+.stepper button { background: var(--paper-2); }
+.stepper.gran input, .pct input { font-family: var(--serif); font-weight: 800; background: var(--paper-2); }
+.pct span { color: var(--ink-2); }
+
+.msg.error { background: #fff; color: var(--err); padding: 12px 14px; border-radius: 12px; font-weight: 600; }
+.msg.ok { background: #fff; color: #14532D; box-shadow: 0 10px 30px rgba(20, 8, 50, .18); }
+
+.comptador { background: #fff; color: var(--ink); }
+.xips li { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); color: #fff; backdrop-filter: blur(6px); }
+
+.pos { font-family: var(--serif); font-weight: 800; }
+.punts b { font-family: var(--serif); font-weight: 800; }
+.fila.guanya details { background: linear-gradient(135deg, #17112E, #3A1C7D); color: #fff; }
+.peu { color: var(--on-2); }
+
+/* ---------- Formatgets ---------- */
+.formatgets { display: grid; gap: 12px; }
+.fg { padding: 16px; }
+.fg h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+.fg-cos { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+.donut { width: 132px; height: 132px; display: block; }
+.donut circle { transition: stroke-dasharray .6s ease; }
+.donut-n { font: 800 22px var(--serif); fill: var(--ink); }
+.donut-s { font: 600 9px var(--sans); fill: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.fg-llegenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .95rem; }
+.fg-llegenda li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+.fg-llegenda i { width: 12px; height: 12px; border-radius: 4px; }
+.fg-llegenda b { font-variant-numeric: tabular-nums; }
+.fg-llegenda li.real { font-weight: 800; color: var(--ok); }
+.fg-pct p { margin: 0; color: var(--ink); }
+.fg-pct b { font: 800 1.6rem var(--serif); }
+@media (min-width: 640px) { .formatgets { grid-template-columns: 1fr 1fr; } }
