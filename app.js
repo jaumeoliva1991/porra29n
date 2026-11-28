@@ -301,8 +301,6 @@ function renderFormulari() {
       </fieldset>`;
   }).join('');
 
-  const desat = store.get('porra-jo');
-  if (desat) { try { $('#nom').value = JSON.parse(desat).nom || ''; } catch {} }
 
   $('#preguntes').addEventListener('click', e => {
     const b = e.target.closest('button[data-pas]');
