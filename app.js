@@ -55,7 +55,8 @@ let timer = null;
 
 // Lectura directa del full (cal que el full estigui compartit com a "Qualsevol persona amb l'enllaç: lector").
 // Serveix per mostrar les respostes encara que l'Apps Script les amagui.
-const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1TyOPy5OtphLaCdUSwtkZAjbmlAQua8qV76u99RlaOC0/gviz/tq?tqx=out:csv&sheet=Pronostics';
+const SHEET_IDS = ['1rNa55BszqHNb81dRRPH16UibWu4-GsNfVv7TB0M1SDg', '1TyOPy5OtphLaCdUSwtkZAjbmlAQua8qV76u99RlaOC0'];
+const sheetCSV = id => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Pronostics`;
 
 function parseCSV(text) {
   const files = []; let fila = [], camp = '', cometes = false;
@@ -76,18 +77,20 @@ function parseCSV(text) {
 
 async function completaDesDelFull(d) {
   if (!d.pronostics?.some(p => p.pronostic == null)) return d;
-  try {
-    const r = await fetch(SHEET_CSV, { cache: 'no-store' });
-    if (!r.ok) return d;
-    const files = parseCSV(await r.text());
-    const map = new Map();
-    files.slice(1).forEach(f => {
-      const json = f.find(c => c.trim().startsWith('{'));
-      const nom = f[1];
-      if (nom && json) { try { map.set(nom.trim().toLowerCase(), JSON.parse(json)); } catch {} }
-    });
-    d.pronostics = d.pronostics.map(p => p.pronostic ? p : { ...p, pronostic: map.get(p.nom.trim().toLowerCase()) || null });
-  } catch (err) { console.warn('No es pot llegir el full directament', err); }
+  const map = new Map();
+  for (const id of SHEET_IDS) {
+    try {
+      const r = await fetch(sheetCSV(id), { cache: 'no-store' });
+      if (!r.ok) continue;
+      parseCSV(await r.text()).slice(1).forEach(f => {
+        const json = f.find(c => c.trim().startsWith('{'));
+        const nom = f[1];
+        if (nom && json && !map.has(nom.trim().toLowerCase())) { try { map.set(nom.trim().toLowerCase(), JSON.parse(json)); } catch {} }
+      });
+      if (d.pronostics.every(p => p.pronostic || map.has(p.nom.trim().toLowerCase()))) break;
+    } catch (err) { console.warn('No es pot llegir el full', id, err); }
+  }
+  d.pronostics = d.pronostics.map(p => p.pronostic ? p : { ...p, pronostic: map.get(p.nom.trim().toLowerCase()) || null });
   return d;
 }
 
