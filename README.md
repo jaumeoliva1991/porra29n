@@ -11,7 +11,7 @@ Web estàtica a GitHub Pages + Google Sheet com a base de dades. Sense servidor 
 | 2 | Té majoria absoluta (176) tot sol? (Sí / No) | 1 |
 | 3 | Quin bloc suma majoria absoluta? (Dretes / Esquerres / Cap) | 1 |
 | 4 | Qui guanya a Catalunya? (PSC / ERC / Junts / PP / Un altre) | 1 |
-| 5 | Quants escons traurà Junts? | 2 exacte, 1 si falles per un |
+| 5 | Escons a Catalunya (repartir els 48 entre les 8 candidatures) | 1 per candidatura exacta |
 | ★ | Participació a Espanya (%) | Només desempat |
 
 - Les respostes dels altres no es veuen fins al tancament (diumenge 29, 9:00).
@@ -32,6 +32,8 @@ Les pestanyes `Pronostics` i `Config` del full es creen soles la primera vegada 
 
 ## La nit electoral
 
+Si canvies `Code.gs`, cal fer **Gestiona les implementacions → Edita → Versió nova**.
+
 A la pestanya **Config** omple la columna `valor` d'aquestes files (escrit exactament igual que les opcions):
 
 | clau | exemple |
@@ -40,7 +42,7 @@ A la pestanya **Config** omple la columna `valor` d'aquestes files (escrit exact
 | absoluta | No |
 | bloc | Cap |
 | catalunya | PSC |
-| junts | 7 |
+| escons PSC, escons ERC, escons Junts, escons Comuns, escons PP, escons Vox, escons Alhora, escons Altres | 19, 7, 7… |
 | participacio | 66,5 |
 
 La classificació es calcula sola. Es poden anar omplint a mesura que se saben.
@@ -52,3 +54,5 @@ Si `API_URL` és buida, la web funciona en mode demo (dades només al navegador)
 ## Canviar preguntes
 
 Tot és al bloc `CONFIG` de dalt d'`app.js`. Si hi afegeixes una pregunta, afegeix també el seu `id` a `RESULTATS` dins de `Code.gs` i torna a implementar (**Gestiona les implementacions → Edita → Versió nova**; la URL no canvia).
+
+Pàgina amb què ha votat la gent (visible després del tancament): https://jaumeoliva1991.github.io/porra29n/gent.html
