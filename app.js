@@ -10,9 +10,9 @@ const CONFIG = {
   // Guanya qui suma més punts. Els `id` són els noms de les files de resultats a la pestanya Config.
   preguntes: [
     { id: 'guanya',    tipus: 'opcio', text: 'Qui guanya les eleccions?', opcions: ['PP', 'PSOE', 'Un altre'], punts: 1 },
-    { id: 'absoluta',  tipus: 'opcio', text: 'Té majoria absoluta (176) tot sol?', opcions: ['Sí', 'No'], punts: 1 },
-    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta?', opcions: ['Dretes', 'Esquerres', 'Cap'], punts: 1,
-      ajuda: 'Dretes: PP + Vox + UPN + SALF. Esquerres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Junts, PNB i CC no compten.' },
+    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta (176)?', opcions: ['PP-Vox', 'PSOE i altres', 'Cap'], punts: 1,
+      ajuda: 'PSOE i altres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Cap: cap dels dos blocs hi arriba i necessitaran Junts i el PNB.' },
+    { id: 'absoluta',  tipus: 'opcio', text: 'PP i Vox tindran majoria absoluta (176) per si sols?', opcions: ['Sí', 'No'], punts: 1 },
     { id: 'catalunya', tipus: 'opcio', text: 'Qui guanya a Catalunya?', opcions: ['PSC', 'ERC', 'Junts', 'PP', 'Un altre'], punts: 1 },
     { id: 'escons', tipus: 'escons', text: 'Escons a Catalunya', total: 48, punts: 1,
       ajuda: 'Reparteix els 48 escons. 1 punt per cada candidatura que encertis exacta.',
@@ -36,7 +36,7 @@ const CONFIG = {
   ],
   colors: {
     PP: '#1D84CE', PSOE: '#E30613', PSC: '#E73B39', ERC: '#FFB232', Junts: '#00C3B2',
-    Dretes: '#1D84CE', Esquerres: '#E30613',
+    'PP-Vox': '#1D84CE', 'PSOE i altres': '#E30613',
     'Sí': '#10B981', No: '#64748B', Cap: '#A78BFA', 'Un altre': '#94A3B8',
   },
 };
@@ -52,7 +52,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
 // Ordre en què surten les preguntes al formulari i a les respostes (primer Catalunya, després Espanya)
-const ORDRE = ['catalunya', 'escons', 'participacio', 'guanya', 'absoluta', 'bloc', 'participacio_es'];
+const ORDRE = ['catalunya', 'escons', 'participacio', 'guanya', 'bloc', 'absoluta', 'participacio_es'];
 const totesPreguntes = [...CONFIG.preguntes, ...CONFIG.desempats.map(d => ({ ...d, tipus: 'numero', esDesempat: true }))]
   .sort((a, b) => (ORDRE.indexOf(a.id) + 1 || 99) - (ORDRE.indexOf(b.id) + 1 || 99));
 

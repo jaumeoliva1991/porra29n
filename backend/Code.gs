@@ -6,8 +6,8 @@
  *   Config     : clau | valor
  *       tancament     2026-11-29T09:00:00+01:00
  *       guanya        (resultat: PP / PSOE / Un altre)
- *       absoluta      (Sí / No)
- *       bloc          (Dretes / Esquerres / Cap)
+ *       bloc          (PP-Vox / PSOE i altres / Cap)
+ *       absoluta      (Sí / No: PP i Vox sols arriben a 176?)
  *       catalunya     (PSC / ERC / Junts / PP / Un altre)
  *       escons PSC, escons ERC, ... (escons de cada candidatura a Catalunya)
  *       participacio_es (% a Espanya)
