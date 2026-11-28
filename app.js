@@ -10,8 +10,8 @@ const CONFIG = {
   // Guanya qui suma més punts. Els `id` són els noms de les files de resultats a la pestanya Config.
   preguntes: [
     { id: 'guanya',    tipus: 'opcio', text: 'Qui guanya les eleccions?', opcions: ['PP', 'PSOE', 'Un altre'], punts: 1 },
-    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta (176)?', opcions: ['PP-Vox', 'PSOE i altres', 'Cap'], punts: 1,
-      ajuda: 'PSOE i altres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Cap: cap dels dos blocs hi arriba i necessitaran Junts i el PNB.' },
+    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta (176)?', opcions: ['PP-Vox', 'PSOE i altres', 'Cap'], etiquetes: { Cap: 'Cap: Junts / PNB' }, punts: 1,
+      ajuda: 'PSOE i altres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Junts / PNB: cap dels dos blocs hi arriba i necessitaran Junts i el PNB.' },
     { id: 'absoluta',  tipus: 'opcio', text: 'PP i Vox tindran majoria absoluta (176) per si sols?', opcions: ['Sí', 'No'], punts: 1 },
     { id: 'catalunya', tipus: 'opcio', text: 'Qui guanya a Catalunya?', opcions: ['PSC', 'ERC', 'Junts', 'PP', 'Un altre'], punts: 1 },
     { id: 'escons', tipus: 'escons', text: 'Escons a Catalunya', total: 48, punts: 1,
@@ -274,7 +274,7 @@ function renderFormulari() {
     if (q.tipus === 'opcio') return `
       <fieldset class="pregunta">${cap}
         <div class="opcions">${q.opcions.map(o => `
-          <label style="--c:${CONFIG.colors[o] || 'var(--ink)'}"><input type="radio" name="q-${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}
+          <label style="--c:${CONFIG.colors[o] || 'var(--ink)'}"><input type="radio" name="q-${q.id}" value="${esc(o)}"><span>${esc(etiqueta(q, o))}</span></label>`).join('')}
         </div>
       </fieldset>`;
     if (q.tipus === 'escons') return `
@@ -435,13 +435,14 @@ async function envia(e) {
 
 /* ---------- Targeta visual per persona ---------- */
 
+const etiqueta = (q, v) => q?.etiquetes?.[v] || String(v);
 const CURT = { catalunya: 'Guanya a Cat.', guanya: 'Guanya a Esp.', bloc: 'Bloc amb 176', absoluta: 'PP+Vox sols', participacio: 'Part. Cat.', participacio_es: 'Part. Esp.' };
 
 function targetaPersona(p) {
   const v = p.pronostic || {};
   const escons = CONFIG.preguntes.find(q => q.tipus === 'escons');
   const xips = totesPreguntes.filter(q => q.tipus !== 'escons' && v[q.id] != null && v[q.id] !== '').map(q => {
-    const val = q.esDesempat ? `${num(Number(v[q.id]).toFixed(1))}%` : String(v[q.id]);
+    const val = q.esDesempat ? `${num(Number(v[q.id]).toFixed(1))}%` : etiqueta(q, v[q.id]);
     const color = CONFIG.colors[v[q.id]] || (q.esDesempat ? '#7C3AED' : '#5E5876');
     return `<li><span class="xl">${esc(CURT[q.id] || q.text)}</span><span class="xv" style="--c:${color}">${esc(val)}</span></li>`;
   }).join('');
@@ -509,7 +510,7 @@ function renderFormatgets() {
       <h3>${esc(q.text)}</h3>
       <div class="fg-cos">
         ${formatget(trossos, centre, sub)}
-        <ul class="fg-llegenda">${trossos.map(t => `<li class="${real === t.label ? 'real' : ''}"><i style="background:${t.color}"></i><span>${esc(t.label)}${real === t.label ? ' ✓' : ''}</span><b>${t.n}</b></li>`).join('')}</ul>
+        <ul class="fg-llegenda">${trossos.map(t => `<li class="${real === t.label ? 'real' : ''}"><i style="background:${t.color}"></i><span>${esc(etiqueta(q, t.label))}${real === t.label ? ' ✓' : ''}</span><b>${t.n}</b></li>`).join('')}</ul>
       </div>
     </article>`;
   }).join('') + CONFIG.desempats.map(d => {
@@ -530,7 +531,7 @@ function respostes(pron, detall) {
     const p = detall?.[q.id];
     const marca = p == null ? '' : p > 0 ? `<span class="encert">+${p}</span>` : '<span class="fallada">0</span>';
     if (q.tipus === 'escons') return `<li class="li-escons"><span>${esc(q.text)}</span><b></b>${marca}${blocEscons(q, pron[q.id], detall ? estat.resultats?.[q.id] : null)}</li>`;
-    return `<li><span>${esc(q.text)}</span><b>${esc(num(pron[q.id]))}${q.esDesempat ? '%' : ''}</b>${marca}</li>`;
+    return `<li><span>${esc(q.text)}</span><b>${esc(q.tipus === 'opcio' ? etiqueta(q, pron[q.id]) : num(pron[q.id]))}${q.esDesempat ? '%' : ''}</b>${marca}</li>`;
   }).join('')}</ul>`;
 }
 
