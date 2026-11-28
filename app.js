@@ -475,6 +475,7 @@ async function carrega() {
   } catch (err) {
     console.error(err);
     $('#error-carrega').hidden = false;
+    if ($('#formatgets-nota')) $('#formatgets-nota').textContent = '';
   }
 }
 
