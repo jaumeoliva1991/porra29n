@@ -417,3 +417,5 @@ body[data-fase="obert"] .nomes-tancat { display: none !important; }
 .slider input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(124, 58, 237, .3); }
 .slider-escala { display: flex; justify-content: space-between; font-size: .8rem; color: var(--ink-2); margin-top: 8px; }
 .msg a, .nota a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.separador { font: 800 1.5rem var(--serif); color: #fff; margin: 14px 0 -2px; letter-spacing: -0.02em; }
+.separador:first-child { margin-top: 0; }

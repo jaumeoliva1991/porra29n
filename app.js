@@ -30,9 +30,9 @@ const CONFIG = {
   // Participacions: només serveixen per desfer empats (suma de les dues diferències).
   desempats: [
     { id: 'participacio_es', text: 'Participació a Espanya (%)', min: 0, max: 100, pas: 0.1, inicial: 66,
-      ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
-    { id: 'participacio', text: 'Participació a Catalunya (%)', min: 0, max: 100, pas: 0.1, inicial: 62,
       ajuda: 'També serveix per desfer empats.' },
+    { id: 'participacio', text: 'Participació a Catalunya (%)', min: 0, max: 100, pas: 0.1, inicial: 62,
+      ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
   ],
   colors: {
     PP: '#1D84CE', PSOE: '#E30613', PSC: '#E73B39', ERC: '#FFB232', Junts: '#00C3B2',
@@ -51,7 +51,10 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const totesPreguntes = [...CONFIG.preguntes, ...CONFIG.desempats.map(d => ({ ...d, tipus: 'numero', esDesempat: true }))];
+// Ordre en què surten les preguntes al formulari i a les respostes (primer Catalunya, després Espanya)
+const ORDRE = ['catalunya', 'escons', 'participacio', 'guanya', 'absoluta', 'bloc', 'participacio_es'];
+const totesPreguntes = [...CONFIG.preguntes, ...CONFIG.desempats.map(d => ({ ...d, tipus: 'numero', esDesempat: true }))]
+  .sort((a, b) => (ORDRE.indexOf(a.id) + 1 || 99) - (ORDRE.indexOf(b.id) + 1 || 99));
 
 let estat = null;
 let timer = null;
@@ -259,8 +262,14 @@ function compteEnrere() {
 
 function renderFormulari() {
   if (!$('#form')) return;
-  $('#preguntes').innerHTML = totesPreguntes.map((q, i) => {
-    const cap = `<legend><span class="num">${q.esDesempat ? '★' : i + 1}</span>${esc(q.text)}</legend>
+  let n = 0;
+  const SEPARADORS = { catalunya: 'Catalunya', guanya: 'Espanya' };
+  $('#preguntes').innerHTML = totesPreguntes.map(q => {
+    const sep = SEPARADORS[q.id] ? `<h3 class="separador">${SEPARADORS[q.id]}</h3>` : '';
+    return sep + htmlPregunta(q, q.esDesempat ? '★' : ++n);
+  }).join('');
+  function htmlPregunta(q, etiqueta) {
+    const cap = `<legend><span class="num">${etiqueta}</span>${esc(q.text)}</legend>
       ${q.ajuda ? `<p class="ajuda">${esc(q.ajuda)}</p>` : ''}`;
     if (q.tipus === 'opcio') return `
       <fieldset class="pregunta">${cap}
@@ -299,7 +308,7 @@ function renderFormulari() {
           <button type="button" data-pas="1" aria-label="Un més">+</button>
         </div>
       </fieldset>`;
-  }).join('');
+  }
 
 
   $('#preguntes').addEventListener('click', e => {
@@ -453,7 +462,7 @@ function renderFormatgets() {
   if ($('#llista-persones')) $('#llista-persones').innerHTML = l.map(p => `<details class="pron"><summary>${esc(p.nom)}</summary>${respostes(p.pronostic)}</details>`).join('');
   nota.textContent = `Com han respost les ${l.length} persones que han jugat.`;
   const res = estat.resultats || {};
-  $('#llista-formatgets').innerHTML = CONFIG.preguntes.map(q => {
+  $('#llista-formatgets').innerHTML = totesPreguntes.filter(q => !q.esDesempat).map(q => {
     if (q.tipus === 'escons') {
       const mitjana = {};
       q.partits.forEach(p => { mitjana[p.id] = l.reduce((a, x) => a + (Number(x.pronostic[q.id]?.[p.id]) || 0), 0) / l.length; });
