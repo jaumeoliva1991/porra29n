@@ -9,7 +9,7 @@
  *       absoluta      (Sí / No)
  *       bloc          (Dretes / Esquerres / Cap)
  *       catalunya     (PSC / ERC / Junts / PP / Un altre)
- *       junts         (número d'escons)
+ *       escons PSC, escons ERC, ... (escons de cada candidatura a Catalunya)
  *       participacio  (% a Espanya, p. ex. 66.5)
  *
  * La nit electoral només cal omplir la columna "valor" d'aquestes files.
@@ -18,7 +18,9 @@
 
 const SS = SpreadsheetApp.getActiveSpreadsheet();
 const TANCAMENT = '2026-11-29T09:00:00+01:00';
-const RESULTATS = ['guanya', 'absoluta', 'bloc', 'catalunya', 'junts', 'participacio'];
+const RESULTATS = ['guanya', 'absoluta', 'bloc', 'catalunya', 'participacio'];
+// Escons a Catalunya: una fila per candidatura a Config, amb la clau "escons PSC", "escons ERC"...
+const PARTITS = ['PSC', 'ERC', 'Junts', 'Comuns', 'PP', 'Vox', 'Alhora', 'Altres'];
 
 function setup() {
   let p = SS.getSheetByName('Pronostics');
@@ -29,10 +31,13 @@ function setup() {
   if (!c) {
     c = SS.insertSheet('Config');
     c.getRange('B:B').setNumberFormat('@'); // evita que Sheets converteixi la data
-    c.getRange(1, 1, RESULTATS.length + 2, 2).setValues(
-      [['clau', 'valor'], ['tancament', TANCAMENT]].concat(RESULTATS.map(k => [k, '']))
-    );
+    c.appendRow(['clau', 'valor']);
+    c.appendRow(['tancament', TANCAMENT]);
   }
+  // Afegeix les files que faltin (també si el full ja existia d'una versió anterior)
+  const existents = c.getDataRange().getValues().map(r => String(r[0]).trim());
+  const claus = RESULTATS.concat(PARTITS.map(p => 'escons ' + p));
+  claus.filter(k => existents.indexOf(k) < 0).forEach(k => c.appendRow([k, '']));
 }
 
 function getConfig() {
@@ -63,6 +68,14 @@ function doGet() {
     if (v === '' || v == null) return;
     resultats = resultats || {};
     resultats[k] = typeof v === 'number' ? v : String(v).trim().replace(',', '.').match(/^\d+(\.\d+)?$/) ? Number(String(v).replace(',', '.')) : String(v).trim();
+  });
+
+  PARTITS.forEach(p => {
+    const v = cfg['escons ' + p];
+    if (v === '' || v == null) return;
+    resultats = resultats || {};
+    resultats.escons = resultats.escons || {};
+    resultats.escons[p] = Number(v);
   });
 
   const rows = SS.getSheetByName('Pronostics').getDataRange().getValues().slice(1);

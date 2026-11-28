@@ -373,3 +373,26 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 2
 .fg-pct p { margin: 0; color: var(--ink); }
 .fg-pct b { font: 800 1.6rem var(--serif); }
 @media (min-width: 640px) { .formatgets { grid-template-columns: 1fr 1fr; } }
+body[data-fase="obert"] .nomes-tancat { display: none !important; }
+
+/* ---------- Escons a Catalunya (semicercle) ---------- */
+.semi { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
+.semi path { transition: stroke-dasharray .3s ease, stroke-dashoffset .3s ease; }
+.semi-n { font: 800 20px var(--serif); fill: var(--ink); }
+.semi-s { font: 600 7px var(--sans); fill: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; }
+.pregunta.escons .suma { text-align: center; margin: 4px 0 12px; color: var(--err); font-weight: 700; }
+.pregunta.escons .suma[data-ok="true"] { color: var(--ok); }
+.pregunta.escons .partits { margin: 0; gap: 6px; }
+.pregunta.escons .partit { background: var(--paper-2); border: 0; padding: 6px 6px 6px 12px; grid-template-columns: 1fr auto; }
+.pregunta.escons .partit label { color: var(--ink); font-size: .95rem; }
+.pregunta.escons .stepper input { background: #fff; width: 54px; }
+.pregunta.escons .stepper button { background: #fff; }
+.escons-res { display: grid; gap: 10px; margin-top: 6px; }
+.escons-res .semi { max-width: 260px; }
+.escons-res .fg-llegenda { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.li-escons { grid-template-columns: 1fr auto auto !important; }
+.li-escons .escons-res { grid-column: 1 / -1; }
+.fg-ample { grid-column: 1 / -1; }
+.portada-petita { padding: 36px 0 8px; }
+.portada-petita h1 { font-size: clamp(2.4rem, 11vw, 4rem); margin-bottom: 18px; }
+.fg .nota, .fila .nota { color: var(--ink-2); }

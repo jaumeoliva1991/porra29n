@@ -14,8 +14,18 @@ const CONFIG = {
     { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta?', opcions: ['Dretes', 'Esquerres', 'Cap'], punts: 1,
       ajuda: 'Dretes: PP + Vox + UPN + SALF. Esquerres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Junts, PNB i CC no compten.' },
     { id: 'catalunya', tipus: 'opcio', text: 'Qui guanya a Catalunya?', opcions: ['PSC', 'ERC', 'Junts', 'PP', 'Un altre'], punts: 1 },
-    { id: 'junts',     tipus: 'numero', text: 'Quants escons traurà Junts?', min: 0, max: 15, inicial: 7, exacte: 2, perUn: 1,
-      ajuda: '2 punts si l\'encertes exacte, 1 si falles per un.' },
+    { id: 'escons', tipus: 'escons', text: 'Escons a Catalunya', total: 48, punts: 1,
+      ajuda: 'Reparteix els 48 escons. 1 punt per cada candidatura que encertis exacta.',
+      partits: [
+        { id: 'PSC',    nom: 'PSC',                color: '#E73B39' },
+        { id: 'ERC',    nom: 'ERC',                color: '#FFB232' },
+        { id: 'Junts',  nom: 'Junts',              color: '#00C3B2' },
+        { id: 'Comuns', nom: 'Comuns-Front Ampli', color: '#C8235E' },
+        { id: 'PP',     nom: 'PP',                 color: '#1D84CE' },
+        { id: 'Vox',    nom: 'Vox',                color: '#63BE21' },
+        { id: 'Alhora', nom: 'Alhora',             color: '#E4572E' },
+        { id: 'Altres', nom: 'Altres',             color: '#9AA0A6' },
+      ] },
   ],
   desempat: { id: 'participacio', text: 'Participació a Espanya (%)', min: 0, max: 100, pas: 0.1,
     ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
@@ -65,7 +75,13 @@ const demo = (() => {
     const o = {};
     CONFIG.preguntes.forEach((q, i) => {
       const r = Math.abs(Math.sin(seed * 7.3 + i * 2.1));
-      o[q.id] = q.tipus === 'opcio' ? q.opcions[Math.floor(r * q.opcions.length)] : Math.round(q.min + r * 10);
+      if (q.tipus === 'escons') {
+        const base = [19, 7, 7, 6, 6, 3, 0, 0];
+        const e = {}; q.partits.forEach((p, j) => { e[p.id] = base[j] || 0; });
+        const a = q.partits[Math.floor(r * 4)].id, b = q.partits[Math.floor(r * 7 + 1) % 6].id;
+        if (a !== b && e[b] > 1) { e[a] += 2; e[b] -= 2; }
+        o[q.id] = e;
+      } else o[q.id] = q.tipus === 'opcio' ? q.opcions[Math.floor(r * q.opcions.length)] : Math.round(q.min + r * 10);
     });
     o[CONFIG.desempat.id] = Math.round((62 + 6 * Math.sin(seed)) * 10) / 10;
     return o;
@@ -99,6 +115,7 @@ const demo = (() => {
 function puntsPregunta(q, pron, res) {
   if (res == null || res === '' || pron == null) return null; // encara sense resultat
   if (q.tipus === 'opcio') return String(pron) === String(res) ? q.punts : 0;
+  if (q.tipus === 'escons') return q.partits.filter(p => res[p.id] != null && Number(pron[p.id]) === Number(res[p.id])).length * q.punts;
   const d = Math.abs(Number(pron) - Number(res));
   return d === 0 ? q.exacte : d === 1 ? q.perUn : 0;
 }
@@ -132,6 +149,7 @@ function classificacio() {
 /* ---------- Portada ---------- */
 
 function renderPortada() {
+  if (!$('#compte')) return;
   $('#titol').textContent = CONFIG.titol;
   $('#subtitol').textContent = CONFIG.subtitol;
   const t = new Date(estat.tancament);
@@ -168,6 +186,7 @@ function compteEnrere() {
 /* ---------- Formulari ---------- */
 
 function renderFormulari() {
+  if (!$('#form')) return;
   $('#preguntes').innerHTML = totesPreguntes.map((q, i) => {
     const cap = `<legend><span class="num">${q.esDesempat ? '★' : i + 1}</span>${esc(q.text)}</legend>
       ${q.ajuda ? `<p class="ajuda">${esc(q.ajuda)}</p>` : ''}`;
@@ -175,6 +194,21 @@ function renderFormulari() {
       <fieldset class="pregunta">${cap}
         <div class="opcions">${q.opcions.map(o => `
           <label style="--c:${CONFIG.colors[o] || 'var(--ink)'}"><input type="radio" name="q-${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}
+        </div>
+      </fieldset>`;
+    if (q.tipus === 'escons') return `
+      <fieldset class="pregunta escons" data-q="${q.id}">${cap}
+        <div class="hemi-viu"></div>
+        <p class="suma" aria-live="polite"></p>
+        <div class="partits">${q.partits.map(p => `
+          <div class="partit" style="--c:${p.color}">
+            <label for="q-${q.id}-${p.id}"><i></i>${esc(p.nom)}</label>
+            <div class="stepper">
+              <button type="button" data-pas="-1" aria-label="Treu un escó a ${esc(p.nom)}">−</button>
+              <input id="q-${q.id}-${p.id}" data-escons="${q.id}" type="number" inputmode="numeric" min="0" max="${q.total}" value="0">
+              <button type="button" data-pas="1" aria-label="Afegeix un escó a ${esc(p.nom)}">+</button>
+            </div>
+          </div>`).join('')}
         </div>
       </fieldset>`;
     if (q.esDesempat) return `
@@ -199,8 +233,54 @@ function renderFormulari() {
     if (!b) return;
     const inp = b.parentElement.querySelector('input');
     inp.value = Math.max(Number(inp.min), Math.min(Number(inp.max), (Number(inp.value) || 0) + Number(b.dataset.pas)));
+    actualitzaEscons();
   });
+  $('#preguntes').addEventListener('input', actualitzaEscons);
+  actualitzaEscons();
   $('#form').addEventListener('submit', envia);
+}
+
+function actualitzaEscons() {
+  const v = llegeixForm();
+  CONFIG.preguntes.filter(q => q.tipus === 'escons').forEach(q => {
+    const fs = $(`fieldset[data-q="${q.id}"]`);
+    const suma = sumaEscons(q, v[q.id]);
+    const falta = q.total - suma;
+    fs.querySelector('.hemi-viu').innerHTML = semicercle(q, v[q.id], `${suma}`, `de ${q.total}`);
+    const el = fs.querySelector('.suma');
+    el.textContent = falta === 0 ? 'Repartits tots els escons ✓' : falta > 0 ? `En falten ${falta}` : `En sobren ${-falta}`;
+    el.dataset.ok = falta === 0;
+  });
+}
+
+const sumaEscons = (q, e) => q.partits.reduce((a, p) => a + (Number(e?.[p.id]) || 0), 0);
+
+function semicercle(q, valors, centre, sub) {
+  const L = Math.PI * 50;
+  let acum = 0;
+  const arcs = q.partits.map(p => {
+    const n = Number(valors?.[p.id]) || 0;
+    if (!n) return '';
+    const llarg = n / q.total * L;
+    const el = `<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${p.color}" stroke-width="22"
+      stroke-dasharray="${llarg} ${L + 1}" stroke-dashoffset="${-acum}"><title>${esc(p.nom)}: ${n}</title></path>`;
+    acum += llarg;
+    return el;
+  }).join('');
+  return `<svg viewBox="-2 0 124 66" class="semi" role="img" aria-label="Repartiment d'escons">
+    <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="#EEE9F7" stroke-width="22"/>${arcs}
+    <text x="60" y="52" text-anchor="middle" class="semi-n">${esc(centre)}</text>
+    <text x="60" y="63" text-anchor="middle" class="semi-s">${esc(sub)}</text></svg>`;
+}
+
+function blocEscons(q, valors, real, decimals) {
+  const fmt = n => decimals ? num((Math.round(n * 10) / 10).toString()) : n;
+  return `<div class="escons-res">${semicercle(q, valors, q.total, 'escons')}
+    <ul class="fg-llegenda">${q.partits.map(p => {
+      const v = Number(valors?.[p.id]) || 0;
+      const ok = real && real[p.id] != null && Number(real[p.id]) === v;
+      return `<li class="${ok ? 'real' : ''}"><i style="background:${p.color}"></i><span>${esc(p.nom)}${ok ? ' ✓' : ''}</span><b>${fmt(v)}</b></li>`;
+    }).join('')}</ul></div>`;
 }
 
 function llegeixForm() {
@@ -209,6 +289,9 @@ function llegeixForm() {
     if (q.tipus === 'opcio') {
       const r = $(`input[name="q-${q.id}"]:checked`);
       if (r) o[q.id] = r.value;
+    } else if (q.tipus === 'escons') {
+      o[q.id] = {};
+      q.partits.forEach(p => { o[q.id][p.id] = Math.max(0, Math.round(Number($(`#q-${q.id}-${p.id}`).value) || 0)); });
     } else {
       const v = $(`#q-${q.id}`).value.trim().replace(',', '.');
       if (v !== '') o[q.id] = Number(v);
@@ -228,6 +311,7 @@ async function envia(e) {
   for (const q of totesPreguntes) {
     const v = pronostic[q.id];
     if (v == null || Number.isNaN(v)) return avisa(`Falta respondre: ${q.text}`, $(`[name="q-${q.id}"], #q-${q.id}`));
+    if (q.tipus === 'escons' && sumaEscons(q, v) !== q.total) return avisa(`${q.text}: han de sumar ${q.total} (ara en tens ${sumaEscons(q, v)}).`, $(`#q-${q.id}-${q.partits[0].id}`));
     if (q.tipus === 'numero' && (v < q.min || v > q.max)) return avisa(`${q.text} Ha d'estar entre ${q.min} i ${q.max}.`, $(`#q-${q.id}`));
   }
 
@@ -269,11 +353,24 @@ function formatget(trossos, centre, sub) {
 }
 
 function renderFormatgets() {
+  if (!$('#formatgets')) return;
   const l = estat.pronostics.filter(p => p.pronostic);
-  $('#formatgets').hidden = !estat.tancat || !l.length;
-  if ($('#formatgets').hidden) return;
+  const nota = $('#formatgets-nota');
+  if (!estat.tancat) { $('#llista-formatgets').innerHTML = ''; nota.textContent = 'Les respostes de tothom es veuran aquí quan tanqui la porra, diumenge a les 9:00.'; return; }
+  if (!l.length) { $('#llista-formatgets').innerHTML = ''; nota.textContent = 'Ningú no ha jugat.'; return; }
+  nota.textContent = `Com han respost les ${l.length} persones que han jugat.`;
   const res = estat.resultats || {};
   $('#llista-formatgets').innerHTML = CONFIG.preguntes.map(q => {
+    if (q.tipus === 'escons') {
+      const mitjana = {};
+      q.partits.forEach(p => { mitjana[p.id] = l.reduce((a, x) => a + (Number(x.pronostic[q.id]?.[p.id]) || 0), 0) / l.length; });
+      const real = res[q.id];
+      return `<article class="fg fg-ample">
+        <h3>${esc(q.text)}${real ? ': resultat' : ': mitjana de la gent'}</h3>
+        ${real ? blocEscons(q, real) : blocEscons(q, mitjana, null, true)}
+        ${real ? `<p class="nota">Mitjana de la gent: ${q.partits.map(p => `${esc(p.nom)} ${num((Math.round(mitjana[p.id] * 10) / 10).toString())}`).join(' · ')}</p>` : ''}
+      </article>`;
+    }
     const compte = new Map();
     l.forEach(p => { const v = p.pronostic[q.id]; if (v != null) compte.set(String(v), (compte.get(String(v)) || 0) + 1); });
     let claus = q.tipus === 'opcio' ? q.opcions.filter(o => compte.has(o)) : [...compte.keys()].sort((a, b) => a - b);
@@ -307,11 +404,13 @@ function respostes(pron, detall) {
   return `<ul class="respostes">${totesPreguntes.filter(q => pron?.[q.id] != null).map(q => {
     const p = detall?.[q.id];
     const marca = p == null ? '' : p > 0 ? `<span class="encert">+${p}</span>` : '<span class="fallada">0</span>';
+    if (q.tipus === 'escons') return `<li class="li-escons"><span>${esc(q.text)}</span><b></b>${marca}${blocEscons(q, pron[q.id], detall ? estat.resultats?.[q.id] : null)}</li>`;
     return `<li><span>${esc(q.text)}</span><b>${esc(num(pron[q.id]))}${q.esDesempat ? '%' : ''}</b>${marca}</li>`;
   }).join('')}</ul>`;
 }
 
 function renderParticipants() {
+  if (!$('#llista-participants')) return;
   const l = estat.pronostics;
   $('#n-participants').textContent = l.length;
   const cont = $('#llista-participants');
@@ -325,9 +424,10 @@ function renderParticipants() {
 }
 
 function renderClassificacio() {
+  if (!$('#classificacio')) return;
   $('#classificacio').hidden = !estat.resultats;
   if (!estat.resultats) return;
-  const max = CONFIG.preguntes.reduce((a, q) => a + (q.punts || q.exacte || 0), 0);
+  const max = CONFIG.preguntes.reduce((a, q) => a + (q.tipus === 'escons' ? q.partits.length * q.punts : (q.punts || q.exacte || 0)), 0);
   $('#regles').textContent = `Guanya qui suma més punts (màxim ${max}). Si hi ha empat, qui s'acosta més a la participació.`;
   $('#resultat-real').innerHTML = respostes(estat.resultats);
   $('#ranquing').innerHTML = classificacio().map(p => `
@@ -348,6 +448,8 @@ async function carrega() {
     const d = await apiGet();
     if (d.ok === false) throw new Error(d.error);
     estat = { ...d, tancament: d.tancament || CONFIG.tancamentPerDefecte };
+    document.body.dataset.fase = estat.resultats ? 'resultats' : estat.tancat ? 'tancat' : 'obert';
+    $('#demo-avis').hidden = !estat.demo;
     renderPortada();
     renderParticipants();
     renderClassificacio();
@@ -359,6 +461,6 @@ async function carrega() {
   }
 }
 
-document.title = CONFIG.titol;
+if (!document.body.classList.contains('pagina-gent')) document.title = CONFIG.titol;
 renderFormulari();
 carrega();
