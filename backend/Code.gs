@@ -10,7 +10,7 @@
  *       bloc          (Dretes / Esquerres / Cap)
  *       catalunya     (PSC / ERC / Junts / PP / Un altre)
  *       escons PSC, escons ERC, ... (escons de cada candidatura a Catalunya)
- *       participacio  (% a Espanya, p. ex. 66.5)
+ *       participacio  (% a Catalunya, p. ex. 66.5)
  *
  * La nit electoral només cal omplir la columna "valor" d'aquestes files.
  * Si algú torna a enviar amb el mateix nom, se substitueix el seu pronòstic.

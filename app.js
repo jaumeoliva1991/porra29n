@@ -27,7 +27,7 @@ const CONFIG = {
         { id: 'Altres', nom: 'Altres',             color: '#9AA0A6' },
       ] },
   ],
-  desempat: { id: 'participacio', text: 'Participació a Espanya (%)', min: 0, max: 100, pas: 0.1,
+  desempat: { id: 'participacio', text: 'Participació a Catalunya (%)', min: 0, max: 100, pas: 0.1, inicial: 62,
     ajuda: 'Només serveix per desfer empats: guanya qui s\'hi acosta més.' },
   colors: {
     PP: '#1D84CE', PSOE: '#E30613', PSC: '#E73B39', ERC: '#FFB232', Junts: '#00C3B2',
@@ -214,7 +214,11 @@ function renderFormulari() {
       </fieldset>`;
     if (q.esDesempat) return `
       <fieldset class="pregunta">${cap}
-        <div class="pct"><input id="q-${q.id}" type="text" inputmode="decimal" placeholder="66,5" autocomplete="off"><span>%</span></div>
+        <div class="slider">
+          <output id="o-${q.id}" class="slider-val">${num(q.inicial ?? 50)}%</output>
+          <input id="q-${q.id}" type="range" min="${q.min}" max="${q.max}" step="${q.pas}" value="${q.inicial ?? 50}" aria-label="${esc(q.text)}">
+          <div class="slider-escala"><span>0%</span><span>50%</span><span>100%</span></div>
+        </div>
       </fieldset>`;
     return `
       <fieldset class="pregunta">${cap}
@@ -236,7 +240,15 @@ function renderFormulari() {
     inp.value = Math.max(Number(inp.min), Math.min(Number(inp.max), (Number(inp.value) || 0) + Number(b.dataset.pas)));
     actualitzaEscons();
   });
-  $('#preguntes').addEventListener('input', actualitzaEscons);
+  $('#preguntes').addEventListener('input', e => {
+    if (e.target.type === 'range') {
+      const v = Number(e.target.value);
+      $(`#o-${e.target.id.slice(2)}`).textContent = `${num(v.toFixed(1))}%`;
+      e.target.style.setProperty('--p', `${v}%`);
+    }
+    actualitzaEscons();
+  });
+  $$range();
   actualitzaEscons();
   $('#form').addEventListener('submit', envia);
 }
@@ -282,6 +294,10 @@ function blocEscons(q, valors, real, decimals) {
       const ok = real && real[p.id] != null && Number(real[p.id]) === v;
       return `<li class="${ok ? 'real' : ''}"><i style="background:${p.color}"></i><span>${esc(p.nom)}${ok ? ' ✓' : ''}</span><b>${fmt(v)}</b></li>`;
     }).join('')}</ul></div>`;
+}
+
+function $$range() {
+  document.querySelectorAll('#preguntes input[type=range]').forEach(r => r.style.setProperty('--p', `${(r.value - r.min) / (r.max - r.min) * 100}%`));
 }
 
 function llegeixForm() {

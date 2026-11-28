@@ -12,7 +12,7 @@ Web estàtica a GitHub Pages + Google Sheet com a base de dades. Sense servidor 
 | 3 | Quin bloc suma majoria absoluta? (Dretes / Esquerres / Cap) | 1 |
 | 4 | Qui guanya a Catalunya? (PSC / ERC / Junts / PP / Un altre) | 1 |
 | 5 | Escons a Catalunya (repartir els 48 entre les 8 candidatures) | 1 per candidatura exacta |
-| ★ | Participació a Espanya (%) | Només desempat |
+| ★ | Participació a Catalunya (%) | Només desempat |
 
 - Les respostes dels altres no es veuen fins al tancament (diumenge 29, 9:00).
 - Per canviar una resposta abans del tancament, es torna a enviar amb el mateix nom.
