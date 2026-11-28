@@ -53,10 +53,48 @@ let timer = null;
 
 /* ---------- API (mode demo si no hi ha URL) ---------- */
 
+// Lectura directa del full (cal que el full estigui compartit com a "Qualsevol persona amb l'enllaç: lector").
+// Serveix per mostrar les respostes encara que l'Apps Script les amagui.
+const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1TyOPy5OtphLaCdUSwtkZAjbmlAQua8qV76u99RlaOC0/gviz/tq?tqx=out:csv&sheet=Pronostics';
+
+function parseCSV(text) {
+  const files = []; let fila = [], camp = '', cometes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (cometes) {
+      if (c === '"' && text[i + 1] === '"') { camp += '"'; i++; }
+      else if (c === '"') cometes = false;
+      else camp += c;
+    } else if (c === '"') cometes = true;
+    else if (c === ',') { fila.push(camp); camp = ''; }
+    else if (c === '\n') { fila.push(camp); files.push(fila); fila = []; camp = ''; }
+    else if (c !== '\r') camp += c;
+  }
+  if (camp || fila.length) { fila.push(camp); files.push(fila); }
+  return files;
+}
+
+async function completaDesDelFull(d) {
+  if (!d.pronostics?.some(p => p.pronostic == null)) return d;
+  try {
+    const r = await fetch(SHEET_CSV, { cache: 'no-store' });
+    if (!r.ok) return d;
+    const files = parseCSV(await r.text());
+    const map = new Map();
+    files.slice(1).forEach(f => {
+      const json = f.find(c => c.trim().startsWith('{'));
+      const nom = f[1];
+      if (nom && json) { try { map.set(nom.trim().toLowerCase(), JSON.parse(json)); } catch {} }
+    });
+    d.pronostics = d.pronostics.map(p => p.pronostic ? p : { ...p, pronostic: map.get(p.nom.trim().toLowerCase()) || null });
+  } catch (err) { console.warn('No es pot llegir el full directament', err); }
+  return d;
+}
+
 async function apiGet() {
   if (!API_URL) return demo.get();
   const r = await fetch(API_URL, { cache: 'no-store' });
-  return r.json();
+  return completaDesDelFull(await r.json());
 }
 
 async function apiPost(payload) {
