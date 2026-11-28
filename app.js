@@ -10,7 +10,7 @@ const CONFIG = {
   // Guanya qui suma més punts. Els `id` són els noms de les files de resultats a la pestanya Config.
   preguntes: [
     { id: 'guanya',    tipus: 'opcio', text: 'Qui guanya les eleccions?', opcions: ['PP', 'PSOE', 'Un altre'], punts: 1 },
-    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta (176)?', opcions: ['PP-Vox', 'PSOE i altres', 'Cap'], etiquetes: { Cap: 'Cap: Junts / PNB' }, punts: 1,
+    { id: 'bloc',      tipus: 'opcio', text: 'Quin bloc suma majoria absoluta (176)?', opcions: ['PP-Vox', 'PSOE i altres', 'Cap'], etiquetes: { Cap: 'Caldrà Junts / PNB per formar majoria' }, punts: 1,
       ajuda: 'PSOE i altres: PSOE + Front Ampli + Podemos + ERC + Bildu + BNG. Junts / PNB: cap dels dos blocs hi arriba i necessitaran Junts i el PNB.' },
     { id: 'absoluta',  tipus: 'opcio', text: 'PP i Vox tindran majoria absoluta (176) per si sols?', opcions: ['Sí', 'No'], punts: 1 },
     { id: 'catalunya', tipus: 'opcio', text: 'Qui guanya a Catalunya?', opcions: ['PSC', 'ERC', 'Junts', 'PP', 'Un altre'], punts: 1 },
