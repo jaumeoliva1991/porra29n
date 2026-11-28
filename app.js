@@ -41,6 +41,7 @@ const CONFIG = {
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => String(v).replace('.', ',');
+const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -114,7 +115,7 @@ const demo = (() => {
 
 function puntsPregunta(q, pron, res) {
   if (res == null || res === '' || pron == null) return null; // encara sense resultat
-  if (q.tipus === 'opcio') return String(pron) === String(res) ? q.punts : 0;
+  if (q.tipus === 'opcio') return norm(pron) === norm(res) ? q.punts : 0;
   if (q.tipus === 'escons') return q.partits.filter(p => res[p.id] != null && Number(pron[p.id]) === Number(res[p.id])).length * q.punts;
   const d = Math.abs(Number(pron) - Number(res));
   return d === 0 ? q.exacte : d === 1 ? q.perUn : 0;
@@ -376,7 +377,7 @@ function renderFormatgets() {
     let claus = q.tipus === 'opcio' ? q.opcions.filter(o => compte.has(o)) : [...compte.keys()].sort((a, b) => a - b);
     const trossos = claus.map((k, i) => ({ label: k, n: compte.get(k), color: CONFIG.colors[k] || PALETA[i % PALETA.length] }));
     const top = [...trossos].sort((a, b) => b.n - a.n)[0];
-    const real = res[q.id] != null && res[q.id] !== '' ? String(res[q.id]) : null;
+    const real = res[q.id] != null && res[q.id] !== '' ? ((q.opcions || claus).find(k => norm(k) === norm(res[q.id])) ?? String(res[q.id])) : null;
     const encerts = real ? (compte.get(real) || 0) : null;
     const centre = real ? `${Math.round(encerts / l.length * 100)}%` : `${Math.round(top.n / l.length * 100)}%`;
     const sub = real ? (q.tipus === 'opcio' ? 'encerten' : 'exactes') : top.label;
