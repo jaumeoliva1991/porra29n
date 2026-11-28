@@ -1,0 +1,111 @@
+/**
+ * Porra del 29-N — backend amb Google Sheets + Apps Script.
+ *
+ * Les pestanyes es creen soles la primera vegada que algú obre la web:
+ *   Pronostics : data | nom | pronostic (JSON)
+ *   Config     : clau | valor
+ *       tancament     2026-11-29T09:00:00+01:00
+ *       guanya        (resultat: PP / PSOE / Un altre)
+ *       absoluta      (Sí / No)
+ *       bloc          (Dretes / Esquerres / Cap)
+ *       catalunya     (PSC / ERC / Junts / PP / Un altre)
+ *       junts         (número d'escons)
+ *       participacio  (% a Espanya, p. ex. 66.5)
+ *
+ * La nit electoral només cal omplir la columna "valor" d'aquestes files.
+ * Si algú torna a enviar amb el mateix nom, se substitueix el seu pronòstic.
+ */
+
+const SS = SpreadsheetApp.getActiveSpreadsheet();
+const TANCAMENT = '2026-11-29T09:00:00+01:00';
+const RESULTATS = ['guanya', 'absoluta', 'bloc', 'catalunya', 'junts', 'participacio'];
+
+function setup() {
+  let p = SS.getSheetByName('Pronostics');
+  if (!p) p = SS.insertSheet('Pronostics');
+  if (p.getLastRow() === 0) p.appendRow(['data', 'nom', 'pronostic']);
+
+  let c = SS.getSheetByName('Config');
+  if (!c) {
+    c = SS.insertSheet('Config');
+    c.getRange('B:B').setNumberFormat('@'); // evita que Sheets converteixi la data
+    c.getRange(1, 1, RESULTATS.length + 2, 2).setValues(
+      [['clau', 'valor'], ['tancament', TANCAMENT]].concat(RESULTATS.map(k => [k, '']))
+    );
+  }
+}
+
+function getConfig() {
+  setup();
+  const rows = SS.getSheetByName('Config').getDataRange().getValues();
+  const cfg = {};
+  rows.forEach(([k, v]) => { if (k) cfg[String(k).trim()] = v; });
+  return cfg;
+}
+
+function tancament(cfg) {
+  const v = cfg.tancament || TANCAMENT;
+  return v instanceof Date ? v : new Date(String(v));
+}
+
+function parseJSON(s) {
+  try { return JSON.parse(s); } catch (err) { return null; }
+}
+
+function doGet() {
+  const cfg = getConfig();
+  const tanca = tancament(cfg);
+  const tancat = new Date() > tanca;
+
+  let resultats = null;
+  RESULTATS.forEach(k => {
+    const v = cfg[k];
+    if (v === '' || v == null) return;
+    resultats = resultats || {};
+    resultats[k] = typeof v === 'number' ? v : String(v).trim().replace(',', '.').match(/^\d+(\.\d+)?$/) ? Number(String(v).replace(',', '.')) : String(v).trim();
+  });
+
+  const rows = SS.getSheetByName('Pronostics').getDataRange().getValues().slice(1);
+  const pronostics = rows
+    .filter(r => r[1])
+    .map(([data, nom, p]) => ({
+      nom: String(nom),
+      pronostic: tancat ? parseJSON(p) : null // amagats fins al tancament
+    }));
+
+  return json({ ok: true, tancament: tanca.toISOString(), tancat, resultats: tancat ? resultats : null, pronostics });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const cfg = getConfig();
+    if (new Date() > tancament(cfg)) return json({ ok: false, error: 'La porra ja està tancada.' });
+
+    const body = parseJSON(e.postData.contents);
+    if (!body) return json({ ok: false, error: 'Dades mal formades.' });
+    const nom = String(body.nom || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    const pronostic = body.pronostic;
+    if (!nom || !pronostic || typeof pronostic !== 'object') return json({ ok: false, error: 'Falten dades.' });
+
+    const sheet = SS.getSheetByName('Pronostics');
+    const rows = sheet.getDataRange().getValues();
+    const idx = rows.findIndex((r, i) => i > 0 && String(r[1]).trim().toLowerCase() === nom.toLowerCase());
+    const fila = [new Date(), nom, JSON.stringify(pronostic)];
+
+    if (idx > 0) {
+      sheet.getRange(idx + 1, 1, 1, 3).setValues([fila]);
+      return json({ ok: true, actualitzat: true });
+    }
+    sheet.appendRow(fila);
+    return json({ ok: true, actualitzat: false });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}

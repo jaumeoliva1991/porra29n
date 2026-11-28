@@ -1,0 +1,54 @@
+# La Porra del 29-N
+
+Porra de les eleccions generals per a la colla: cinc preguntes, guanya qui suma més punts.
+Web estàtica a GitHub Pages + Google Sheet com a base de dades. Sense servidor i sense cost.
+
+## Preguntes i punts
+
+| # | Pregunta | Punts |
+|---|---|---|
+| 1 | Qui guanya les eleccions? (PP / PSOE / Un altre) | 1 |
+| 2 | Té majoria absoluta (176) tot sol? (Sí / No) | 1 |
+| 3 | Quin bloc suma majoria absoluta? (Dretes / Esquerres / Cap) | 1 |
+| 4 | Qui guanya a Catalunya? (PSC / ERC / Junts / PP / Un altre) | 1 |
+| 5 | Quants escons traurà Junts? | 2 exacte, 1 si falles per un |
+| ★ | Participació a Espanya (%) | Només desempat |
+
+- Les respostes dels altres no es veuen fins al tancament (diumenge 29, 9:00).
+- Per canviar una resposta abans del tancament, es torna a enviar amb el mateix nom.
+
+## Posada en marxa (10 minuts, una sola vegada)
+
+1. Obre el Google Sheet → **Extensions → Apps Script**.
+2. Esborra el que hi hagi, enganxa tot `Code.gs` i desa (icona del disquet).
+3. **Implementa → Implementació nova** → engranatge → **Aplicació web**
+   - Executa com a: **jo**
+   - Qui hi té accés: **Qualsevol persona**
+4. Accepta els permisos (si surt "Google no ha verificat l'aplicació": **Configuració avançada → Ves a … (no segur)**).
+5. Copia la URL que acaba en `/exec` i enganxa-la a la primera línia d'`app.js`: `const API_URL = '…/exec';`
+6. Els fitxers ja són al repositori `porra29n`, amb GitHub Pages activat. La web és a https://jaumeoliva1991.github.io/porra29n/
+
+Les pestanyes `Pronostics` i `Config` del full es creen soles la primera vegada que algú obre la web.
+
+## La nit electoral
+
+A la pestanya **Config** omple la columna `valor` d'aquestes files (escrit exactament igual que les opcions):
+
+| clau | exemple |
+|---|---|
+| guanya | PP |
+| absoluta | No |
+| bloc | Cap |
+| catalunya | PSC |
+| junts | 7 |
+| participacio | 66,5 |
+
+La classificació es calcula sola. Es poden anar omplint a mesura que se saben.
+
+## Provar-la sense backend
+
+Si `API_URL` és buida, la web funciona en mode demo (dades només al navegador). Afegeix `?demo=tancat` o `?demo=resultats` a l'adreça per veure les altres fases.
+
+## Canviar preguntes
+
+Tot és al bloc `CONFIG` de dalt d'`app.js`. Si hi afegeixes una pregunta, afegeix també el seu `id` a `RESULTATS` dins de `Code.gs` i torna a implementar (**Gestiona les implementacions → Edita → Versió nova**; la URL no canvia).
