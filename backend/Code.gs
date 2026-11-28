@@ -13,7 +13,8 @@
  *       participacio  (% a Catalunya, p. ex. 66.5)
  *
  * La nit electoral només cal omplir la columna "valor" d'aquestes files.
- * Si algú torna a enviar amb el mateix nom, se substitueix el seu pronòstic.
+ * Un cop enviat, un pronòstic no es pot modificar (només esborrant la fila del full).
+ * Les respostes són visibles per a tothom des del primer moment.
  */
 
 const SS = SpreadsheetApp.getActiveSpreadsheet();
@@ -83,7 +84,7 @@ function doGet() {
     .filter(r => r[1])
     .map(([data, nom, p]) => ({
       nom: String(nom),
-      pronostic: tancat ? parseJSON(p) : null // amagats fins al tancament
+      pronostic: parseJSON(p) // visibles des del primer moment
     }));
 
   return json({ ok: true, tancament: tanca.toISOString(), tancat, resultats: tancat ? resultats : null, pronostics });
@@ -108,8 +109,8 @@ function doPost(e) {
     const fila = [new Date(), nom, JSON.stringify(pronostic)];
 
     if (idx > 0) {
-      sheet.getRange(idx + 1, 1, 1, 3).setValues([fila]);
-      return json({ ok: true, actualitzat: true });
+      // No es pot modificar: només l'administrador pot esborrar la fila del full.
+      return json({ ok: false, error: 'Ja hi ha un pronòstic amb aquest nom i no es pot modificar. Si és un error, demana a l\'organitzador que l\'esborri.' });
     }
     sheet.appendRow(fila);
     return json({ ok: true, actualitzat: false });

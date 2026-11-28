@@ -97,16 +97,16 @@ const demo = (() => {
       return {
         ok: true, demo: true, tancament: tanc, tancat,
         resultats: mode === 'resultats' ? inventa(2.4) : null,
-        pronostics: llegeix().map(p => ({ nom: p.nom, pronostic: tancat ? p.pronostic : null })),
+        pronostics: llegeix().map(p => ({ nom: p.nom, pronostic: p.pronostic })),
       };
     },
     async post({ nom, pronostic }) {
       if (new Date() > new Date(tanc)) return { ok: false, error: 'La porra ja està tancada.' };
       const l = llegeix();
-      const i = l.findIndex(p => p.nom.toLowerCase() === nom.toLowerCase());
-      if (i >= 0) l[i].pronostic = pronostic; else l.push({ nom, pronostic });
+      if (l.some(p => p.nom.toLowerCase() === nom.toLowerCase())) return { ok: false, error: 'Ja hi ha un pronòstic amb aquest nom i no es pot modificar. Si és un error, demana a l\'organitzador que l\'esborri.' };
+      l.push({ nom, pronostic });
       desa(l);
-      return { ok: true, actualitzat: i >= 0 };
+      return { ok: true };
     },
   };
 })();
@@ -339,7 +339,7 @@ async function envia(e) {
     if (!r.ok) return avisa(r.error || 'No s\'ha pogut desar.');
     store.set('porra-jo', JSON.stringify({ nom }));
     msg.className = 'msg ok';
-    msg.textContent = `${r.actualitzat ? 'Pronòstic actualitzat' : 'Fet! Ja ets a la porra'}. Si vols canviar alguna resposta abans del tancament, torna a enviar amb el mateix nom.`;
+    msg.innerHTML = 'Fet! Ja ets a la porra. <a href="gent.html">Mira què ha votat la gent →</a>';
     await carrega();
   } catch (err) {
     avisa('Hi ha hagut un problema de connexió. Torna-ho a provar.');
@@ -373,8 +373,8 @@ function renderFormatgets() {
   if (!$('#formatgets')) return;
   const l = estat.pronostics.filter(p => p.pronostic);
   const nota = $('#formatgets-nota');
-  if (!estat.tancat) { $('#llista-formatgets').innerHTML = ''; nota.textContent = 'Les respostes de tothom es veuran aquí quan tanqui la porra, diumenge a les 9:00.'; return; }
-  if (!l.length) { $('#llista-formatgets').innerHTML = ''; nota.textContent = 'Ningú no ha jugat.'; return; }
+  if (!l.length) { $('#llista-formatgets').innerHTML = ''; if ($('#llista-persones')) $('#llista-persones').innerHTML = ''; nota.textContent = 'Encara no ha jugat ningú.'; return; }
+  if ($('#llista-persones')) $('#llista-persones').innerHTML = l.map(p => `<details class="pron"><summary>${esc(p.nom)}</summary>${respostes(p.pronostic)}</details>`).join('');
   nota.textContent = `Com han respost les ${l.length} persones que han jugat.`;
   const res = estat.resultats || {};
   $('#llista-formatgets').innerHTML = CONFIG.preguntes.map(q => {
@@ -434,7 +434,7 @@ function renderParticipants() {
   if (!l.length) { cont.innerHTML = '<p class="buit">Encara no ha jugat ningú. Sigues el primer!</p>'; return; }
   if (!estat.tancat) {
     cont.innerHTML = `<ul class="xips">${l.map(p => `<li>${esc(p.nom)}</li>`).join('')}</ul>
-      <p class="nota">Les respostes es veuran quan tanqui la porra.</p>`;
+      <p class="nota"><a href="gent.html">Mira què ha respost cadascú →</a></p>`;
     return;
   }
   cont.innerHTML = l.map(p => `<details class="pron"><summary>${esc(p.nom)}</summary>${respostes(p.pronostic)}</details>`).join('');
