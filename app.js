@@ -433,6 +433,29 @@ async function envia(e) {
   }
 }
 
+/* ---------- Targeta visual per persona ---------- */
+
+const CURT = { catalunya: 'Guanya a Cat.', guanya: 'Guanya a Esp.', bloc: 'Bloc amb 176', absoluta: 'PP+Vox sols', participacio: 'Part. Cat.', participacio_es: 'Part. Esp.' };
+
+function targetaPersona(p) {
+  const v = p.pronostic || {};
+  const escons = CONFIG.preguntes.find(q => q.tipus === 'escons');
+  const xips = totesPreguntes.filter(q => q.tipus !== 'escons' && v[q.id] != null && v[q.id] !== '').map(q => {
+    const val = q.esDesempat ? `${num(Number(v[q.id]).toFixed(1))}%` : String(v[q.id]);
+    const color = CONFIG.colors[v[q.id]] || (q.esDesempat ? '#7C3AED' : '#5E5876');
+    return `<li><span class="xl">${esc(CURT[q.id] || q.text)}</span><span class="xv" style="--c:${color}">${esc(val)}</span></li>`;
+  }).join('');
+  const mini = escons && v[escons.id] ? `<div class="pt-escons">${semicercle(escons, v[escons.id], '', '')}
+      <ul class="pt-llegenda">${escons.partits.filter(x => Number(v[escons.id][x.id])).map(x =>
+        `<li><i style="background:${x.color}"></i>${esc(x.nom.split('-')[0])} <b>${v[escons.id][x.id]}</b></li>`).join('')}</ul></div>` : '';
+  const inicial = esc(p.nom.trim().charAt(0).toUpperCase());
+  return `<article class="pt">
+    <header><span class="pt-av">${inicial}</span><h3>${esc(p.nom)}</h3></header>
+    ${mini}
+    <ul class="pt-xips">${xips}</ul>
+  </article>`;
+}
+
 /* ---------- Formatgets: què ha votat la gent ---------- */
 
 const PALETA = ['#00C3B2', '#7C3AED', '#F59E0B', '#EC4899', '#3B82F6', '#10B981', '#EF4444', '#64748B'];
@@ -459,7 +482,7 @@ function renderFormatgets() {
   const l = estat.pronostics.filter(p => p.pronostic);
   const nota = $('#formatgets-nota');
   if (!l.length) { $('#llista-formatgets').innerHTML = ''; if ($('#llista-persones')) $('#llista-persones').innerHTML = ''; nota.textContent = 'Encara no ha jugat ningú.'; return; }
-  if ($('#llista-persones')) $('#llista-persones').innerHTML = l.map(p => `<details class="pron"><summary>${esc(p.nom)}</summary>${respostes(p.pronostic)}</details>`).join('');
+  if ($('#llista-persones')) $('#llista-persones').innerHTML = l.map(targetaPersona).join('');
   nota.textContent = `Com han respost les ${l.length} persones que han jugat.`;
   const res = estat.resultats || {};
   $('#llista-formatgets').innerHTML = totesPreguntes.filter(q => !q.esDesempat).map(q => {

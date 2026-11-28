@@ -419,3 +419,22 @@ body[data-fase="obert"] .nomes-tancat { display: none !important; }
 .msg a, .nota a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .separador { font: 800 1.5rem var(--serif); color: #fff; margin: 14px 0 -2px; letter-spacing: -0.02em; }
 .separador:first-child { margin-top: 0; }
+
+/* ---------- Targetes per persona (gent.html) ---------- */
+.persones { display: grid; gap: 12px; }
+@media (min-width: 640px) { .persones { grid-template-columns: 1fr 1fr; } }
+.pt { background: #fff; color: var(--ink); border-radius: 18px; padding: 14px 14px 16px; box-shadow: 0 10px 30px rgba(20, 8, 50, .18); }
+.pt header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.pt-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: linear-gradient(135deg, #FF8A5B, #7C3AED); color: #fff; font: 800 1rem var(--serif); }
+.pt h3 { margin: 0; font: 800 1.2rem var(--serif); }
+.pt-escons .semi { max-width: 220px; }
+.pt-escons .semi-n, .pt-escons .semi-s { display: none; }
+.pt-llegenda { list-style: none; padding: 0; margin: 4px 0 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: .82rem; color: var(--ink-2); }
+.pt-llegenda li { display: flex; align-items: center; gap: 5px; }
+.pt-llegenda i { width: 9px; height: 9px; border-radius: 3px; }
+.pt-llegenda b { color: var(--ink); }
+.pt-xips { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pt-xips li { background: var(--paper-2); border-radius: 12px; padding: 7px 10px; display: grid; gap: 3px; }
+.xl { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.xv { justify-self: start; background: var(--c); color: #fff; font-weight: 800; font-size: .9rem; padding: 2px 10px; border-radius: 999px; }
