@@ -6,7 +6,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwhZ1WXy5NV079UfS8hdICh
 const CONFIG = {
   titol: 'La Porra del 29-N',
   subtitol: 'Eleccions generals',
-  tancamentPerDefecte: '2026-11-29T09:00:00+01:00',
+  tancamentPerDefecte: '2026-11-29T20:00:00+01:00',
   // Guanya qui suma més punts. Els `id` són els noms de les files de resultats a la pestanya Config.
   preguntes: [
     { id: 'guanya',    tipus: 'opcio', text: 'Qui guanya les eleccions?', opcions: ['PP', 'PSOE', 'Un altre'], punts: 1 },
