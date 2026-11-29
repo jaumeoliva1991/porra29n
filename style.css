@@ -461,3 +461,19 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; background-position: 0 0, 50% 50%; }
 }
+
+/* Fons PP ↔ PSOE v2: recorregut complet de blau a vermell */
+body::before {
+  background:
+    radial-gradient(70% 45% at 85% 5%, rgba(255, 255, 255, .10), transparent 70%),
+    linear-gradient(120deg, #0E3A75 0%, #1A66B0 18%, #1D6FB8 28%, #44307F 50%, #A8253A 70%, #C8352F 82%, #8F1E2B 100%);
+  background-size: 100% 100%, 400% 400%;
+  animation: fons-pp-psoe-2 20s ease-in-out infinite alternate;
+}
+@keyframes fons-pp-psoe-2 {
+  0%   { background-position: 0 0, 0% 0%; }
+  100% { background-position: 0 0, 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; background-position: 0 0, 50% 50%; }
+}
