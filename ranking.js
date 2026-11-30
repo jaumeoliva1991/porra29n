@@ -90,7 +90,7 @@
     if (d.escons) {
       h += `<div class="rk-d-escons"><h4>Escons Catalunya <b>${d.escons.enc}/48</b></h4><ul>${d.escons.parts
         .filter(x => x.pr || x.re).map(x => `<li><i style="background:${x.p.color}"></i><span>${esc(x.p.nom)}</span>
-          <small>${x.pr} de ${x.re ?? '?'}</small><b>${x.ok}</b></li>`).join('')}</ul></div>`;
+          <small>va dir ${x.pr} · real ${x.re ?? '?'}</small><b>${x.ok}</b></li>`).join('')}</ul></div>`;
     }
     h += '<ul class="rk-d-preg">';
     ['catalunya', 'participacio', 'guanya', 'bloc', 'absoluta', 'participacio_es'].forEach(id => {
@@ -99,10 +99,19 @@
         h += linia(o.ok, NOMS[id], `Va dir ${esc(ple(o.pron) ? etq(q, o.pron) : '—')}${o.ok ? '' : ` · era ${esc(etq(q, o.res))}`}`, `${o.ok ? PUNTS_PREGUNTA : 0}/${PUNTS_PREGUNTA}`);
       } else if (d.part[id]) {
         const o = d.part[id];
-        h += linia(o.pts > 0, NOMS[id], o.pr == null ? 'Sense resposta' : `Va dir ${dec(o.pr)}% · real ${dec(o.re)}% · a ${dec(o.diff)} punts`, `${dec(o.pts)}/10`);
+        h += linia(o.pts > 0, NOMS[id], o.pr == null ? 'Sense resposta' : `Va dir ${dec(o.pr)}% · real ${dec(o.re)}% · 10 − ${dec(o.diff)} = ${dec(o.pts)}`, `${dec(o.pts)}/10`);
       }
     });
-    return h + '</ul>';
+    // Suma final
+    const pPreg = Object.values(d.opc).reduce((a, o) => a + (o.ok ? PUNTS_PREGUNTA : 0), 0);
+    const pPart = Object.values(d.part).reduce((a, o) => a + o.pts, 0);
+    h += `</ul><div class="rk-suma">
+      <span>Escons <b>${d.escons ? d.escons.enc : 0}</b></span><i>+</i>
+      <span>Preguntes <b>${pPreg}</b></span><i>+</i>
+      <span>Participació <b>${dec(pPart)}</b></span><i>=</i>
+      <span class="tot"><b>${dec(p.punts)}</b> de ${p.max}</span>
+      <p>${dec(p.punts)} ÷ ${p.max} = <b>${dec(p.pct)}%</b>${Number.isFinite(p.dif) ? ` · desempat: ${dec(p.dif)} punts de diferència en participació` : ''}</p></div>`;
+    return h;
   }
 
   const MEDALLA = { 1: '🥇', 2: '🥈', 3: '🥉' };

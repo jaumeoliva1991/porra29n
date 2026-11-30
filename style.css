@@ -554,3 +554,13 @@ body[data-fase="obert"] .nomes-tancat { display: none !important; }
 .rk-j.clavat .rk-j-dif { color: #007A70; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .rk-j { transition: none; } }
 .rk-j .rk-pos { grid-row: auto; }
+.rk-suma { margin: 4px 0 14px; padding: 12px; border-radius: 14px; background: var(--paper-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: .85rem; }
+.rk-suma b { font: 800 1.1rem var(--serif); }
+.rk-suma i { font-style: normal; color: var(--ink-2); font-weight: 800; }
+.rk-suma .tot b { font-size: 1.3rem; color: #7C3AED; }
+.rk-suma p { flex-basis: 100%; margin: 4px 0 0; color: var(--ink-2); }
+.rk-suma p b { font-size: 1rem; color: var(--ink); }
+.rk-calc { margin-top: 12px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .24); border-radius: 16px; padding: 12px 16px; }
+.rk-calc summary { cursor: pointer; font-weight: 800; }
+.rk-calc ul { margin: 10px 0 0; padding-left: 18px; color: var(--on-2); font-size: .9rem; display: grid; gap: 8px; }
+.rk-calc b { color: #fff; }
