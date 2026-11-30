@@ -135,10 +135,29 @@ async function completaResultats(d) {
   return d;
 }
 
+// Resultats del 29-N (Ministeri de l'Interior, 99,99% escrutat). El que hi hagi a Config del full té prioritat.
+const RESULTATS_FIXATS = {
+  catalunya: 'PSC', participacio: 77.24,
+  escons: { PSC: 15, ERC: 11, Junts: 5, Comuns: 3, PP: 9, Vox: 5, Alhora: 0, Altres: 0 },
+  guanya: 'PP', bloc: 'PP-Vox', absoluta: 'Sí', participacio_es: 79.52,
+};
+function completaFixats(d) {
+  if (!d.tancat) return d;
+  const buit = v => v == null || String(v).trim() === '';
+  const r = d.resultats = d.resultats || {};
+  Object.entries(RESULTATS_FIXATS).forEach(([k, v]) => {
+    if (typeof v === 'object') {
+      r[k] = r[k] || {};
+      Object.entries(v).forEach(([p, n]) => { if (buit(r[k][p])) r[k][p] = n; });
+    } else if (buit(r[k])) r[k] = v;
+  });
+  return d;
+}
+
 async function apiGet() {
   if (!API_URL) return demo.get();
   const r = await fetch(API_URL, { cache: 'no-store' });
-  return completaResultats(await completaDesDelFull(await r.json()));
+  return completaFixats(await completaResultats(await completaDesDelFull(await r.json())));
 }
 
 async function apiPost(payload) {
