@@ -1,6 +1,6 @@
 /* Pàgina de classificació (ranking.html). Fa servir les dades i ajudes d'app.js. */
 (() => {
-  const PUNTS_ESCONS = 48, PUNTS_PREGUNTA = 2, PUNTS_PART = 10;
+  const PUNTS_ESCONS = 48, PUNTS_PREGUNTA = 2, PUNTS_PART = 5;
   const OPCIONS = ['catalunya', 'guanya', 'bloc', 'absoluta'];
   const PARTS = ['participacio', 'participacio_es'];
   const NOMS = {
@@ -99,7 +99,7 @@
         h += linia(o.ok, NOMS[id], `Va dir ${esc(ple(o.pron) ? etq(q, o.pron) : '—')}${o.ok ? '' : ` · era ${esc(etq(q, o.res))}`}`, `${o.ok ? PUNTS_PREGUNTA : 0}/${PUNTS_PREGUNTA}`);
       } else if (d.part[id]) {
         const o = d.part[id];
-        h += linia(o.pts > 0, NOMS[id], o.pr == null ? 'Sense resposta' : `Va dir ${dec(o.pr)}% · real ${dec(o.re)}% · 10 − ${dec(o.diff)} = ${dec(o.pts)}`, `${dec(o.pts)}/10`);
+        h += linia(o.pts > 0, NOMS[id], o.pr == null ? 'Sense resposta' : `Va dir ${dec(o.pr)}% · real ${dec(o.re)}% · ${PUNTS_PART} − ${dec(o.diff)} = ${dec(o.pts)}`, `${dec(o.pts)}/${PUNTS_PART}`);
       }
     });
     // Suma final
