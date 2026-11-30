@@ -544,3 +544,13 @@ body::before {
   .rk-pd-a.vist .rk-medalla { animation: none; }
 }
 body[data-fase="obert"] .nomes-tancat { display: none !important; }
+.rk-junts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.rk-j { opacity: 0; transform: translateX(-16px); transition: opacity .45s ease, transform .45s ease;
+  display: grid; grid-template-columns: 36px 1fr auto auto; align-items: center; gap: 10px; padding: 10px 14px;
+  background: var(--card); color: var(--ink); border-radius: 14px; box-shadow: 0 8px 22px rgba(20, 8, 50, .15); }
+.rk-j.clavat { background: linear-gradient(90deg, #E0FBF8, #fff); box-shadow: 0 0 0 2px #00C3B2, 0 8px 22px rgba(20, 8, 50, .15); }
+.rk-j-pr { font: 800 1.3rem var(--serif); color: #00A396; }
+.rk-j-dif { font-size: .8rem; color: var(--ink-2); min-width: 64px; text-align: right; }
+.rk-j.clavat .rk-j-dif { color: #007A70; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .rk-j { transition: none; } }
+.rk-j .rk-pos { grid-row: auto; }

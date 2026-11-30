@@ -107,6 +107,24 @@
 
   const MEDALLA = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
+  // Porra de Junts: qui s'acosta més als diputats de Junts a Catalunya
+  function htmlJunts(res) {
+    const real = res[escQ().id]?.Junts;
+    if (!ple(real)) return '';
+    const re = Number(real);
+    const l = estat.pronostics.filter(p => p.pronostic)
+      .map(p => { const pr = Number(p.pronostic[escQ().id]?.Junts) || 0; return { nom: p.nom, pr, dif: Math.abs(pr - re) }; })
+      .sort((a, b) => a.dif - b.dif || a.nom.localeCompare(b.nom))
+      .map((p, i, arr) => { p.pos = i && arr[i - 1].dif === p.dif ? arr[i - 1].pos : i + 1; return p; });
+    return `<h2>Porra de Junts</h2>
+      <p class="nota">Qui ha clavat els diputats de Junts a Catalunya? En van treure <b>${re}</b>.</p>
+      <ol class="rk-junts">${l.map(p => `<li class="rk-j${p.dif === 0 ? ' clavat' : ''}">
+        <span class="rk-pos">${MEDALLA[p.pos] || p.pos}</span>
+        <span class="rk-nom">${esc(p.nom)}</span>
+        <span class="rk-j-pr">${p.pr}</span>
+        <span class="rk-j-dif">${p.dif === 0 ? '🎯 Clavat' : `${p.dif} de diferència`}</span></li>`).join('')}</ol>`;
+  }
+
   function htmlPodi(top) {
     // ordre visual: 2n, 1r, 3r
     const llocs = [top[1], top[0], top[2]];
@@ -205,6 +223,8 @@
       });
       t += k === 'b' ? 1000 : 800;
     });
+    t += 600;
+    arrel.querySelectorAll('.rk-j').forEach(f => { at(t, () => mostra(f)); t += 120; });
     at(t, () => mostra($('#rk-repeteix')));
   }
 
@@ -223,6 +243,7 @@
     $('#rk-real').innerHTML = `<h2>Resultat real</h2>${htmlReal(res)}`;
     $('#rk-podi').innerHTML = htmlPodi(l.slice(0, 3));
     $('#rk-llista').innerHTML = l.map(htmlFila).join('');
+    $('#rk-junts').innerHTML = htmlJunts(res);
     arrel.hidden = false;
     anima();
   };
