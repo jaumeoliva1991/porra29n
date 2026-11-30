@@ -1,6 +1,6 @@
 /* Pàgina de classificació (ranking.html). Fa servir les dades i ajudes d'app.js. */
 (() => {
-  const PUNTS_ESCONS = 48, PUNTS_PREGUNTA = 5, PUNTS_PART = 10;
+  const PUNTS_ESCONS = 48, PUNTS_PREGUNTA = 2, PUNTS_PART = 10;
   const OPCIONS = ['catalunya', 'guanya', 'bloc', 'absoluta'];
   const PARTS = ['participacio', 'participacio_es'];
   const NOMS = {
@@ -96,7 +96,7 @@
     ['catalunya', 'participacio', 'guanya', 'bloc', 'absoluta', 'participacio_es'].forEach(id => {
       if (d.opc[id]) {
         const o = d.opc[id], q = pregunta(id);
-        h += linia(o.ok, NOMS[id], `Va dir ${esc(ple(o.pron) ? etq(q, o.pron) : '—')}${o.ok ? '' : ` · era ${esc(etq(q, o.res))}`}`, `${o.ok ? 5 : 0}/5`);
+        h += linia(o.ok, NOMS[id], `Va dir ${esc(ple(o.pron) ? etq(q, o.pron) : '—')}${o.ok ? '' : ` · era ${esc(etq(q, o.res))}`}`, `${o.ok ? PUNTS_PREGUNTA : 0}/${PUNTS_PREGUNTA}`);
       } else if (d.part[id]) {
         const o = d.part[id];
         h += linia(o.pts > 0, NOMS[id], o.pr == null ? 'Sense resposta' : `Va dir ${dec(o.pr)}% · real ${dec(o.re)}% · a ${dec(o.diff)} punts`, `${dec(o.pts)}/10`);
@@ -218,7 +218,7 @@
       return;
     }
     const l = ordena(res);
-    const complet = l[0]?.max === 88;
+    const complet = l[0]?.max === PUNTS_ESCONS + 4 * PUNTS_PREGUNTA + 2 * PUNTS_PART;
     $('#rk-nota').textContent = complet ? '' : 'Resultats provisionals: falten dades per entrar.';
     $('#rk-real').innerHTML = `<h2>Resultat real</h2>${htmlReal(res)}`;
     $('#rk-podi').innerHTML = htmlPodi(l.slice(0, 3));
