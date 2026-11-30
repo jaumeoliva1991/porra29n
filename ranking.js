@@ -237,6 +237,46 @@
     at(t, () => mostra($('#rk-repeteix')));
   }
 
+  let ultim = null;
+
+  // Missatge de WhatsApp amb els resultats reals
+  function missatgeWhatsApp() {
+    const { l, res } = ultim;
+    const pc = p => `${Math.round(p.pct)}%`;
+    const e = res[escQ().id] || {};
+    const jre = Number(e.Junts);
+    const junts = l.map(p => ({ nom: p.nom, pr: Number(estat.pronostics.find(x => x.nom === p.nom)?.pronostic?.[escQ().id]?.Junts) || 0 }))
+      .map(p => ({ ...p, dif: Math.abs(p.pr - jre) }));
+    const minJ = Math.min(...junts.map(p => p.dif));
+    const reisJunts = junts.filter(p => p.dif === minJ).map(p => p.nom);
+    const cuer = l[l.length - 1];
+    const linies = [
+      '🥁🥁🥁🥁🥁🥁🥁🥁',
+      '*RESULTATS DE LA PORRA DEL 29-N* 🗳️🔥',
+      '🥁🥁🥁🥁🥁🥁🥁🥁',
+      '',
+      `Ja tenim veredicte! Ha costat més d'escrutar que l'Interior 😅 Som ${l.length} valents i això ha quedat així:`,
+      '',
+      '🏆 *PODI* 🏆',
+      l[0] ? `🥇 *${l[0].nom}* · ${pc(l[0])} 👑🍾 Corona i dret a fardar tota la setmana!` : '',
+      l[1] ? `🥈 *${l[1].nom}* · ${pc(l[1])} 👏 A un pèl de la glòria` : '',
+      l[2] ? `🥉 *${l[2].nom}* · ${pc(l[2])} 💪 Podi és podi!` : '',
+      '',
+      l.length > 3 ? '📋 *La resta de la classificació*' : '',
+      ...l.slice(3).map(p => `${p.pos}. ${p.nom} · ${pc(p)}${p === cuer && l.length > 4 ? ' 🐢 (algú havia de tancar la llista 😂)' : ''}`),
+      '',
+      `🎯 *Porra de Junts* (${jre} diputats): ${minJ === 0 ? `ho ${reisJunts.length > 1 ? 'han clavat' : 'ha clavat'} ${reisJunts.join(', ')}! 🔮` : `${reisJunts.length > 1 ? "els més propers" : "el més proper"}, ${reisJunts.join(', ')}, a ${minJ} 👀`}`,
+      '',
+      `🗺️ Catalunya: PSC ${e.PSC ?? '?'} · ERC ${e.ERC ?? '?'} · PP ${e.PP ?? '?'} · Junts ${e.Junts ?? '?'} · Vox ${e.Vox ?? '?'} · Comuns ${e.Comuns ?? '?'}`,
+      '',
+      'Gràcies a tots per jugar! 🙌 Ens veiem a la propera porra 🗳️😎',
+      '',
+      '👉 Classificació completa, amb el càlcul de cadascú:',
+      location.href.split('?')[0].split('#')[0],
+    ];
+    return linies.filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  }
+
   window.renderRanking = function () {
     const arrel = $('#rk');
     if (!arrel) return;
@@ -247,6 +287,7 @@
       return;
     }
     const l = ordena(res);
+    ultim = { l, res };
     const complet = l[0]?.max === PUNTS_ESCONS + 4 * PUNTS_PREGUNTA + 2 * PUNTS_PART;
     $('#rk-nota').textContent = complet ? '' : 'Resultats provisionals: falten dades per entrar.';
     $('#rk-real').innerHTML = `<h2>Resultat real</h2>${htmlReal(res)}`;
@@ -258,6 +299,19 @@
   };
 
   document.addEventListener('click', e => {
+    if (e.target.closest('#rk-whatsapp')) {
+      if (!ultim) return;
+      const txt = missatgeWhatsApp();
+      $('#rk-msg-text').value = txt;
+      $('#rk-msg').hidden = false;
+      $('#rk-wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    }
+    if (e.target.closest('#rk-copia')) {
+      const t = $('#rk-msg-text');
+      const fet = () => { e.target.textContent = 'Copiat ✓'; setTimeout(() => { e.target.textContent = 'Copia'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(fet, () => { t.select(); document.execCommand('copy'); fet(); });
+      else { t.select(); document.execCommand('copy'); fet(); }
+    }
     if (e.target.closest('#rk-repeteix')) { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(anima, 400); }
   });
 })();

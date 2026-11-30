@@ -564,3 +564,8 @@ body[data-fase="obert"] .nomes-tancat { display: none !important; }
 .rk-calc summary { cursor: pointer; font-weight: 800; }
 .rk-calc ul { margin: 10px 0 0; padding-left: 18px; color: var(--on-2); font-size: .9rem; display: grid; gap: 8px; }
 .rk-calc b { color: #fff; }
+#rk-whatsapp { margin-top: 10px; background: #25D366; border-color: #25D366; color: #fff; }
+.rk-msg { margin-top: 12px; }
+.rk-msg textarea { width: 100%; border-radius: 14px; border: 0; padding: 12px; font: 500 .9rem/1.45 var(--sans); background: #fff; color: var(--ink); resize: vertical; }
+.rk-msg-botons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rk-msg-botons .boto { justify-content: center; text-align: center; }
