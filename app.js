@@ -105,17 +105,29 @@ async function completaDesDelFull(d) {
 // Afegeix resultats que l'Apps Script desplegat no coneix (p. ex. participacio_es), llegint la pestanya Config.
 async function completaResultats(d) {
   if (!d.tancat) return d;
-  const ids = CONFIG.desempats.map(x => x.id).filter(id => d.resultats?.[id] == null);
-  if (!ids.length) return d;
+  // Claus que esperem a Config: preguntes d'opció, participacions i "escons X"
+  const escQ = CONFIG.preguntes.find(q => q.tipus === 'escons');
+  const opcions = CONFIG.preguntes.filter(q => q.tipus === 'opcio').map(q => q.id);
+  const nums = CONFIG.desempats.map(x => x.id);
+  const falten = [...opcions, ...nums].some(k => d.resultats?.[k] == null) ||
+    (escQ && escQ.partits.some(p => d.resultats?.[escQ.id]?.[p.id] == null));
+  if (!falten) return d;
   for (const id of SHEET_IDS) {
     try {
       const r = await fetch(sheetCSV(id).replace('sheet=Pronostics', 'sheet=Config'), { cache: 'no-store' });
       if (!r.ok) continue;
-      const cfg = new Map(parseCSV(await r.text()).map(f => [String(f[0]).trim(), String(f[1] ?? '').trim()]));
+      const cfg = new Map(parseCSV(await r.text()).map(f => [String(f[0]).trim().toLowerCase(), String(f[1] ?? '').trim()]));
       if (!cfg.has('tancament')) continue;
-      ids.forEach(k => {
-        const v = cfg.get(k);
-        if (v) { d.resultats = d.resultats || {}; d.resultats[k] = Number(v.replace(',', '.')); }
+      const set = (k, v) => { d.resultats = d.resultats || {}; if (d.resultats[k] == null) d.resultats[k] = v; };
+      opcions.forEach(k => { const v = cfg.get(k); if (v) set(k, v); });
+      nums.forEach(k => { const v = cfg.get(k); if (v && !Number.isNaN(Number(v.replace(',', '.')))) set(k, Number(v.replace(',', '.'))); });
+      if (escQ) escQ.partits.forEach(p => {
+        const v = cfg.get(('escons ' + p.id).toLowerCase());
+        if (v !== undefined && v !== '' && !Number.isNaN(Number(v))) {
+          d.resultats = d.resultats || {};
+          d.resultats[escQ.id] = d.resultats[escQ.id] || {};
+          if (d.resultats[escQ.id][p.id] == null) d.resultats[escQ.id][p.id] = Number(v);
+        }
       });
       break;
     } catch (err) { console.warn('No es pot llegir Config', id, err); }
@@ -580,6 +592,7 @@ async function carrega() {
     renderParticipants();
     renderClassificacio();
     renderFormatgets();
+    if (window.renderRanking) window.renderRanking();
     $('#error-carrega').hidden = true;
   } catch (err) {
     console.error(err);

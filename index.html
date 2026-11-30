@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=29161117">
+  <link rel="stylesheet" href="style.css?v=30064156">
 </head>
 <body data-fase="obert">
   <p id="demo-avis" class="demo-avis" hidden>Mode demo: les dades es guarden només en aquest navegador.</p>
@@ -37,7 +37,7 @@
       <p class="tancament">Tancament: <span id="data-tancament">—</span></p>
       <nav class="accions">
         <a class="boto primari nomes-obert" href="#pronostic">Fes el teu pronòstic</a>
-        <a class="boto primari nomes-resultats" href="#classificacio">Mira la classificació</a>
+        <a class="boto primari nomes-tancat" href="ranking.html">Mira la classificació</a>
         <a class="boto" href="#participants">Qui hi juga</a>
         <a class="boto" href="gent.html">Què ha votat la gent</a>
       </nav>
@@ -46,16 +46,6 @@
 
   <main class="wrap">
     <p id="error-carrega" class="msg error" hidden>No s'han pogut carregar les dades. Recarrega la pàgina d'aquí a una estona.</p>
-
-    <section id="classificacio" class="bloc" hidden>
-      <h2>Classificació</h2>
-      <p class="nota" id="regles"></p>
-      <div class="targeta">
-        <h3>Resultat real</h3>
-        <div id="resultat-real"></div>
-      </div>
-      <ol id="ranquing" class="ranquing"></ol>
-    </section>
 
     <section id="pronostic" class="bloc nomes-obert">
       <h2>Les teves respostes</h2>
@@ -76,6 +66,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=29161117"></script>
+  <script src="app.js?v=30064156"></script>
 </body>
 </html>
